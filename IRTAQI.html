@@ -3182,7 +3182,7 @@ html[data-mode="light"] .brandbar .appmark{
 <body>
 <main id="app" role="main"></main>
 <nav id="nav" aria-label="التنقّل الرئيس"></nav>
-<script>window.__BUILD={v:"1.72",at:"2026-11-29T21:00:25+03:00"};</script>
+<script>window.__BUILD={v:"1.73",at:"2026-11-29T22:39:00+03:00"};</script>
 <script>
 /* ══ 00-core.js ══ */
 /* ═══════════════════════════════════════════════════════════════════
@@ -3197,7 +3197,15 @@ window.App = (function () {
 
   /* ── أرقامٌ عربيّةٌ هنديّة ────────────────────────────────────── */
   var AR = '٠١٢٣٤٥٦٧٨٩';
-  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  /* ‫الفاصلةُ العشريّةُ العربيّةُ ‎٫‎ (U+066B) لا النقطةُ اللاتينيّة:
+     ‫صفرُ الأرقامِ العربيّةِ نقطةٌ ‎٠‎، فالنقطةُ بينها تُقرأ صفرًا.
+     ‫وقد وقع هذا فعلًا: «الإصدار ١.٧٢» قُرئ «الإصدار ١٠٧٢». ولا
+     ‫تُبدَّل إلّا نقطةٌ بين رقمَين، فتَسلم النقطةُ في آخرِ الجملة. */
+  function ar(n) {
+    return String(n)
+      .replace(/(\d)\.(?=\d)/g, '$1٫')
+      .replace(/[0-9]/g, function (d) { return AR[+d]; });
+  }
 
   /* ── مُعِينات DOM ─────────────────────────────────────────────── */
   function el(tag, cls, html) {
@@ -26292,6 +26300,37 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     styleOnce();
     setTimeout(hang, 0);
   });
+
+  /* ═══ بابُ الختمةِ لمن لم يَبدأها بعد ═══
+     كان الزرُّ لا يُعلَّق إلّا على ختمةٍ قائمة (‎if (!p) return‎)، فمَن
+     لم يُنشئها لم يَجد إليها سبيلًا البتّة — ميزةٌ لا بابَ لها. وهذا
+     موضعُها: مَن فتح «المصحف» جاء يَتلو، والختمةُ منهجُ تلاوة. */
+  App.on_('drawn', function (d) {
+    if (!d || d.name !== 'mushaf') return;
+    styleOnce();
+    setTimeout(hangMushaf, 0);
+  });
+
+  function hangMushaf() {
+    var pane = document.getElementById('pane');
+    if (!pane || pane.querySelector('.kh-door')) return;
+    var p = plan();
+    var r = p && wird(p);
+    var b = App.el('button', 'btn btn-ghost btn-block kh-door');
+    b.type = 'button';
+    b.style.marginBlockStart = '8px';
+    b.textContent = !p ? 'ابدأْ ختمةً للتلاوة'
+      : (r ? 'ختمتي — صفحات ' + ar(r.from) + ' إلى ' + ar(r.to)
+           : 'تمّتْ ختمتُك — ابدأْ غيرَها');
+    b.onclick = function () { App.go('khatma'); };
+    var after = pane.querySelector('.mk-open-s') || pane.querySelector('.mk-open');
+    if (after && after.parentNode) {
+      after.parentNode.insertBefore(b, after.nextSibling);
+    } else {
+      var w = pane.querySelector('.screen') || pane;
+      w.appendChild(b);
+    }
+  }
 
   function hang() {
     var pane = document.getElementById('pane');
