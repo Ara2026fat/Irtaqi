@@ -909,7 +909,15 @@ p.body,p.small,.t-alert p,.ex-note,.pr-inv-p,.sa-note{ font-weight:400 }
   line-height:1.2;
   text-align:center;
   text-decoration:none;
-  white-space:nowrap;
+  /* كان ‎nowrap‎، فكان الزرُّ يَنكسر عند مَن كبّر خطَّ متصفّحه:
+     النصُّ يَطول ولا يَجد سطرًا ثانيًا فيَخرج من حدِّ الزرِّ
+     مقصوصًا. وقع فعلًا في «أنشئ حلقةً وادعُ رفيقًا» على جهازٍ
+     خطُّه ١٤٥٪. فصار يَلتفّ، و‎balance‎ يَقسم السطرَين قسمةً
+     عادلةً فلا تَبقى كلمةٌ وحيدةٌ في سطر. والارتفاعُ حدُّه أدنى
+     لا مقدارٌ ثابت، فيَنمو الزرُّ ولا يَنقصّ نصُّه. */
+  white-space:normal;
+  text-wrap:balance;
+  overflow-wrap:break-word;
   -webkit-user-select:none; user-select:none;
   /* الكبسُ يُحسُّ لا يُرى فقط: تصغيرٌ طفيفٌ يُغني عن تغيير اللون. */
   transition:background var(--fast) var(--ease),
@@ -2474,10 +2482,16 @@ body::after{
 /* فراغٌ في ذيلِ النصِّ بقَدرِ الشريطِ فلا يَستر آخرَ سطر */
 .qp-foot{ padding-block-end:74px }
 .qp-bar .qp-b{ flex:1 1 0; min-height:46px }
+/* صار الرقمُ زرًّا يَفتح الوثبة، فلزِمه هدفُ لمسٍ كاملٌ لا سطرُ
+   نصّ: أربعةٌ وأربعون في أربعةٍ وأربعين. */
 .qp-n{
-  flex:0 0 auto; min-width:40px; text-align:center;
-  font-size:15px; font-weight:700; color:var(--ink-mut);
+  flex:0 0 auto; min-width:46px; min-height:44px;
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:0 6px; border:0; background:none; cursor:pointer;
+  font:inherit; font-size:15px; font-weight:700; color:var(--ink-mut);
+  border-radius:var(--r-pill);
 }
+.qp-n:focus-visible{ outline:2px solid var(--gold); outline-offset:2px }
 .qp-bare .qp-bar{ opacity:0; pointer-events:none }
 .qp-bare .qp-bar:focus-within{ opacity:1; pointer-events:auto }
 
@@ -3062,12 +3076,114 @@ html[data-mode="light"] .brandbar .appmark{
 @media (prefers-reduced-motion:reduce){
   .wh-mk,.t-dot,.wh-dot{ transition:none }
 }
+
+/* ══ 96-00-sahih.css ══ */
+/* ══ كسوةُ التجربة — أنماطُ ما يُجرَّب قبل أن يُنقَل ═════════════
+   هذا الملفُّ في ‎skin/‎ فلا يَدخل الحزمةَ المنشورة، إنّما ‎SKIN.html‎
+   وحدَه — وهو الملفُّ الذي يُفتَح ويُفحَص قبل أن يُؤخَذ شيءٌ منه. */
+
+/* «لا أعرف»: بابُ صدقٍ لا زرُّ فِعل. فلا يَلبس ثوبَ الأزرارِ ولا
+   يُزاحم الخيارات، ويَبقى هدفَ لمسٍ سليمًا. */
+.ex-dunno{
+  display:block; width:100%; min-height:46px; margin-block-start:14px;
+  background:none; border:0;
+  color:var(--ink-mut); font:inherit; font-size:14.5px; font-weight:700;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+  text-decoration:underline; text-underline-offset:5px;
+  text-decoration-color:var(--hair);
+}
+.ex-dunno:hover{ color:var(--ink) }
+.ex-dunno:focus-visible{
+  outline:2px solid var(--accent); outline-offset:3px;
+  border-radius:var(--r-sm); text-decoration:none;
+}
+
+/* سطرُ قاعدةِ الدورة: خبرٌ عن المنهجِ لا زينة. */
+.cy-rule{
+  margin:10px 0 0; padding-block-start:10px;
+  border-block-start:1px solid var(--hair-2);
+  color:var(--ink-mut); font-size:13px; line-height:1.75;
+}
+.cy-rule b{ color:var(--ink); font-weight:700 }
+.cy-bar{
+  display:block; height:4px; margin-block-start:8px;
+  border-radius:2px; background:var(--hair);
+  overflow:hidden;
+}
+.cy-bar > i{ display:block; height:100%; background:var(--gold) }
+
+/* «أخطائي»: صفوفٌ مسطورةٌ كجردِ المناهج، لا بطاقاتٌ تَطفو. */
+.sl-row{
+  display:flex; align-items:center; gap:12px; width:100%;
+  min-height:60px; padding:10px 4px;
+  background:none; border:0;
+  border-block-start:1px solid var(--hair-2);
+  font:inherit; color:var(--ink); text-align:start; cursor:pointer;
+}
+.sl-row:first-of-type{ border-block-start:0 }
+.sl-n{
+  flex:0 0 auto; width:34px; height:34px;
+  display:grid; place-items:center;
+  background:var(--gold-soft); color:var(--gold);
+  font-size:13.5px; font-weight:700;
+  clip-path:polygon(50% 0%, 64.6% 14.6%, 85.4% 14.6%, 85.4% 35.4%, 100% 50%,
+    85.4% 64.6%, 85.4% 85.4%, 64.6% 85.4%, 50% 100%, 35.4% 85.4%,
+    14.6% 85.4%, 14.6% 64.6%, 0% 50%, 14.6% 35.4%, 14.6% 14.6%, 35.4% 14.6%);
+}
+.sl-tx{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px }
+.sl-t{ font-size:16px; font-weight:700 }
+.sl-s{ font-size:13.5px; color:var(--ink-mut) }
+.sl-go{ flex:0 0 auto; line-height:0; color:var(--ink-faint) }
+.sl-empty{ color:var(--ink-mut); line-height:1.9 }
+
+/* ══ النداء ═══════════════════════════════════════════════════════
+   بطاقةٌ واحدةٌ فوق الوِرد، فيها فعلٌ واحدٌ بصيغةِ الأمر. وتُميَّز
+   بالذهبِ لا بالحجمِ وحدَه: شريطٌ عُلويٌّ رفيعٌ يَقول «هذه هي»،
+   فتُعرَف قبل أن تُقرأ. */
+.nd{
+  position:relative; overflow:hidden;
+  padding-block-start:22px;
+  text-align:center;
+}
+.nd::before{
+  content:""; position:absolute; inset-block-start:0; inset-inline:0;
+  height:3px; background:var(--gold);
+}
+.nd-eyebrow{
+  margin:0 0 6px; font-size:13px; color:var(--ink-mut);
+  letter-spacing:.02em;
+}
+.nd-big{
+  display:block; line-height:1.35; margin-block-end:4px;
+}
+.nd-verb{
+  display:block; font-size:30px; font-weight:700; color:var(--accent);
+}
+.nd-what{
+  display:block; font-size:21px; font-weight:400; color:var(--ink);
+  margin-block-start:2px;
+}
+.nd-place{
+  margin:0; color:var(--ink-mut);
+}
+.nd-go{
+  margin-block-start:16px;
+}
+.nd-then{
+  margin:12px 0 0; color:var(--ink-faint);
+  padding-block-start:11px; border-block-start:1px solid var(--hair-2);
+}
+.nd-done .nd-big{
+  font-size:30px; font-weight:700; color:var(--gold);
+  margin-block-end:8px;
+}
+.nd-hush{ display:none !important }
 </style>
 </head>
 <body>
 <main id="app" role="main"></main>
 <nav id="nav" aria-label="التنقّل الرئيس"></nav>
-<script>window.__BUILD={v:"1.69",at:"2026-11-28T03:59:07+03:00"};</script>
+<script>window.__BUILD={v:"1.69",at:"2026-11-29T20:28:34+03:00"};</script>
 <script>
 /* ══ 00-core.js ══ */
 /* ═══════════════════════════════════════════════════════════════════
@@ -3674,11 +3790,37 @@ App.seg = function (items, opts) {
       if (vh && c > vh - 200) c = vh - 200;
       if (c < 0) c = 0;
       pane.style.setProperty('--pane-cap', c + 'px');
+      snug();
       more();
     };
     requestAnimationFrame(measure);
     /* قياسةٌ ثانيةٌ بعد أن يَستقرّ شريطُ المتصفّحِ وينتهي الانتقال */
     setTimeout(measure, 340);
+  }
+
+  /* ══ اللوحُ يَضُمّ نفسَه قبل أن يُمرَّر ══════════════════════════
+     قال صاحبُ التطبيق: «أريد التنقّلَ في الجوّالِ في شاشةٍ واحدة:
+     لا نزولَ إلى الأسفلِ ولا صعودَ إلى الأعلى.»
+
+     والحشوُ والفجوةُ مضمومانِ في الأنماطِ بالفعل، لكنّ المقاساتِ
+     تَكبُر خارجَ أيدينا: مَن رفع خطَّ متصفّحِه إلى مئةٍ وخمسةٍ
+     وأربعين يَصير لوحُه أطولَ بنصفِه وسقفُه كما هو.
+
+     فإن فاض اللوحُ وكان الفيضُ يسيرًا — يَسَعه ضمٌّ لا يَنزل عن
+     اثنَين وثمانينَ في المئة — ضُمّ فسَكن. وإن كان الفيضُ كبيرًا
+     تُرك على حالِه يُمرَّر: تصغيرٌ لا يُغني عن التمريرِ يَجمع
+     الضَّررَين. */
+  function snug() {
+    var inner = pane.firstElementChild;
+    if (!inner) return;
+    inner.style.zoom = '';
+    var cap = pane.clientHeight;
+    if (!cap) return;
+    var need = pane.scrollHeight;
+    if (need <= cap + 2) return;
+    var k = (cap - 2) / need;
+    if (k < 0.82) return;              /* الفيضُ أكبرُ من أن يُضَمّ */
+    inner.style.zoom = Math.floor(k * 100) / 100;
   }
 
   /* هل تحت آخرِ سطرٍ سطر؟ شريطُ الانزلاقِ لا يَظهر على آيفون وهو
@@ -4030,10 +4172,31 @@ App.mark = function (size, cls) {
     App.state.plans.forEach(function (p) {
       for (var k in (p.log || {})) if (p.log[k] > 0) days[k] = 1;
     });
+    /* ══ يومٌ يُغفَر في الأسبوع ═══════════════════════════════════
+       كان العدّادُ يَعود صفرًا بأوّلِ يومٍ يَفوت. وهذا — على خلافِ
+       قصدِ التطبيقِ المُعلَن: «المواظبةُ تُحمَد ولا يُعاقَب على
+       فوتها» — ضغطٌ، وهو أشهرُ ما يُخرِج الطالبَ بعد أوّلِ انقطاع:
+       يَفوته يومٌ لعذر، فيَرى تسعةً وعشرين يومًا تُمحى في لحظة،
+       فيَترك.
+
+       فيُغفَر يومٌ واحدٌ في كلِّ سبعة: إن فات يومٌ وكان ما قبلَه
+       عملًا، تُجاوَزه السلسلةُ ولا تَنكسر. فإن فات يومانِ متتابعانِ
+       انكسرت — وذاك انقطاعٌ لا هفوة. ولا يُحتسَب اليومُ المغفورُ
+       عملًا: هو مَعبَرٌ لا كسب. */
     var d = new Date(); d.setHours(12, 0, 0, 0);
     if (!days[App.dateKey(d)]) d.setDate(d.getDate() - 1);
-    var n = 0, guard = 0;
-    while (days[App.dateKey(d)] && guard++ < 4000) { n++; d.setDate(d.getDate() - 1); }
+    var n = 0, guard = 0, lastPardon = -99;
+    while (guard++ < 4000) {
+      if (days[App.dateKey(d)]) { n++; d.setDate(d.getDate() - 1); continue; }
+      /* يومٌ خالٍ: يُغفَر إن مضى سبعةُ أيّامِ عملٍ منذ آخرِ مغفرة،
+         وكان بعدَه عمل. فالسلسلةُ الطويلةُ لا تُعاقَب بهفوةٍ قديمة. */
+      if (!n || n < lastPardon + 7) break;
+      var probe = new Date(d);
+      probe.setDate(probe.getDate() - 1);
+      if (!days[App.dateKey(probe)]) break;    /* يومانِ متتابعان: انقطاع */
+      lastPardon = n;
+      d = probe;
+    }
     return n;
   }
 
@@ -4094,6 +4257,7 @@ App.mark = function (size, cls) {
   App.Plans = {
     KINDS: KINDS, kindCls: kindCls, total: total, pct: pct, project: project,
     todayRange: todayRange, isDueToday: isDueToday, doneToday: doneToday,
+    bounds: followBounds,
     markDone: markDone, undoToday: undoToday,
     streak: streak, coveredPages: coveredPages,
     titleFor: titleFor, create: create, remove: remove, byId: byId
@@ -4694,7 +4858,7 @@ App.mark = function (size, cls) {
 
   /* JSON.parse لا حرفيّةُ كائن: المُفكِّكُ أسرعُ من مُحلّلِ جافاسكربت
      في بياناتٍ بهذا الحجمِ أضعافًا، والفرقُ يقع على زمنِ أوّلِ فتحة. */
-  var D = JSON.parse('{"v": [], "n": {"1": "الفاتحة", "2": "البقرة", "3": "آل عمران", "4": "النساء", "5": "المائدة", "6": "الأنعام", "7": "الأعراف", "8": "الأنفال", "9": "التوبة", "10": "يونس", "11": "هود", "12": "يوسف", "13": "الرعد", "14": "ابراهيم", "15": "الحجر", "16": "النحل", "17": "الإسراء", "18": "الكهف", "19": "مريم", "20": "طه", "21": "الأنبياء", "22": "الحج", "23": "المؤمنون", "24": "النور", "25": "الفرقان", "26": "الشعراء", "27": "النمل", "28": "القصص", "29": "العنكبوت", "30": "الروم", "31": "لقمان", "32": "السجدة", "33": "الأحزاب", "34": "سبإ", "35": "فاطر", "36": "يس", "37": "الصافات", "38": "ص", "39": "الزمر", "40": "غافر", "41": "فصلت", "42": "الشورى", "43": "الزخرف", "44": "الدخان", "45": "الجاثية", "46": "الأحقاف", "47": "محمد", "48": "الفتح", "49": "الحجرات", "50": "ق", "51": "الذاريات", "52": "الطور", "53": "النجم", "54": "القمر", "55": "الرحمن", "56": "الواقعة", "57": "الحديد", "58": "المجادلة", "59": "الحشر", "60": "الممتحنة", "61": "الصف", "62": "الجمعة", "63": "المنافقون", "64": "التغابن", "65": "الطلاق", "66": "التحريم", "67": "الملك", "68": "القلم", "69": "الحاقة", "70": "المعارج", "71": "نوح", "72": "الجن", "73": "المزمل", "74": "المدثر", "75": "القيامة", "76": "الانسان", "77": "المرسلات", "78": "النبإ", "79": "النازعات", "80": "عبس", "81": "التكوير", "82": "الإنفطار", "83": "المطففين", "84": "الإنشقاق", "85": "البروج", "86": "الطارق", "87": "الأعلى", "88": "الغاشية", "89": "الفجر", "90": "البلد", "91": "الشمس", "92": "الليل", "93": "الضحى", "94": "الشرح", "95": "التين", "96": "العلق", "97": "القدر", "98": "البينة", "99": "الزلزلة", "100": "العاديات", "101": "القارعة", "102": "التكاثر", "103": "العصر", "104": "الهمزة", "105": "الفيل", "106": "قريش", "107": "الماعون", "108": "الكوثر", "109": "الكافرون", "110": "النصر", "111": "المسد", "112": "الإخلاص", "113": "الفلق", "114": "الناس"}, "j": []}');
+  var D = JSON.parse('{"v": [], "n": {"1": "الفاتحة", "2": "البقرة", "3": "آل عمران", "4": "النساء", "5": "المائدة", "6": "الأنعام", "7": "الأعراف", "8": "الأنفال", "9": "التوبة", "10": "يونس", "11": "هود", "12": "يوسف", "13": "الرعد", "14": "إبراهيم", "15": "الحِجر", "16": "النحل", "17": "الإسراء", "18": "الكهف", "19": "مريم", "20": "طه", "21": "الأنبياء", "22": "الحج", "23": "المؤمنون", "24": "النور", "25": "الفرقان", "26": "الشعراء", "27": "النمل", "28": "القصص", "29": "العنكبوت", "30": "الروم", "31": "لقمان", "32": "السجدة", "33": "الأحزاب", "34": "سبأ", "35": "فاطر", "36": "يس", "37": "الصافات", "38": "ص", "39": "الزمر", "40": "غافر", "41": "فصّلت", "42": "الشورى", "43": "الزخرف", "44": "الدخان", "45": "الجاثية", "46": "الأحقاف", "47": "محمد", "48": "الفتح", "49": "الحجرات", "50": "ق", "51": "الذاريات", "52": "الطور", "53": "النجم", "54": "القمر", "55": "الرحمن", "56": "الواقعة", "57": "الحديد", "58": "المجادلة", "59": "الحشر", "60": "الممتحنة", "61": "الصف", "62": "الجمعة", "63": "المنافقون", "64": "التغابن", "65": "الطلاق", "66": "التحريم", "67": "المُلك", "68": "القلم", "69": "الحاقّة", "70": "المعارج", "71": "نوح", "72": "الجن", "73": "المزّمّل", "74": "المدّثّر", "75": "القيامة", "76": "الإنسان", "77": "المرسلات", "78": "النبأ", "79": "النازعات", "80": "عبس", "81": "التكوير", "82": "الانفطار", "83": "المطفّفين", "84": "الانشقاق", "85": "البروج", "86": "الطارق", "87": "الأعلى", "88": "الغاشية", "89": "الفجر", "90": "البلد", "91": "الشمس", "92": "الليل", "93": "الضحى", "94": "الشرح", "95": "التين", "96": "العلق", "97": "القدر", "98": "البيّنة", "99": "الزلزلة", "100": "العاديات", "101": "القارعة", "102": "التكاثر", "103": "العصر", "104": "الهمزة", "105": "الفيل", "106": "قريش", "107": "الماعون", "108": "الكوثر", "109": "الكافرون", "110": "النصر", "111": "المسد", "112": "الإخلاص", "113": "الفلق", "114": "الناس"}, "j": []}');
 
   var V = D.v;                  /* [سورة, آية, صفحة, نصّ] × ٦٢٣٦ */
   var NAMES = D.n;
@@ -4980,8 +5144,35 @@ App.mark = function (size, cls) {
     ready: ready,
     load: load,
 
-    /* صفحةٌ: { l:[{t,w:[[رمز,فهرسُ خطّ],…]},…], s:[[سورة,من,إلى],…] } */
+    /* صفحةٌ: { l:[{t,w:[[رمز,فهرسُ خطّ],…]},…], s:[[سورة,من,إلى],…],
+                 v:[[سورة,آية,عددُ رموزِها هنا],…] } */
     page: function (p) { return D.p[p] || null; },
+
+    /* ── رموزُ آيةٍ بعينِها من صفحتِها ──
+       الرسمُ بنيةُ سطورٍ لا آيات، فلا يُعرَف منه أين تَنتهي آيةٌ
+       إلّا بـ‎v‎: حصّةُ كلِّ آيةٍ من رموزِ الصفحةِ بترتيبِ القراءة.
+       فتُطوى السطورُ في سَيرٍ واحدٍ وتُقتطَع الحصّةُ المطلوبة.
+
+       والمُعاد ‎[[رمز, فهرسُ خطّ],…]‎ آخرُها رأسُ الآية، أو ‎null‎
+       إن لم يَكن لهذه الآيةِ رمزٌ في هذه الصفحة. */
+    verse: function (p, s, a) {
+      var L = D.p[p];
+      if (!L || !L.v) return null;
+      var at = 0, i, n = 0;
+      for (i = 0; i < L.v.length; i++) {
+        n = L.v[i][2];
+        if (L.v[i][0] === s && L.v[i][1] === a) break;
+        at += n;
+      }
+      if (i >= L.v.length) return null;
+      var flat = [], j, k, ln;
+      for (j = 0; j < L.l.length; j++) {
+        ln = L.l[j];
+        if (ln.t === 'h' || ln.t === 'b') continue;
+        for (k = 0; k < ln.w.length; k++) flat.push(ln.w[k]);
+      }
+      return flat.slice(at, at + n);
+    },
 
     /* أسماءُ الخطوطِ التي تَلزم صفحةً بعينها — ليُنزَّل ما يَلزم فقط */
     fontsOf: function (p) {
@@ -8781,8 +8972,10 @@ App.mark = function (size, cls) {
   };
 
   W.onPace = function () {
-    return vg('كلُّ مناهجك على وتيرتها. أحسنتَ المواظبة.',
-              'كلُّ مناهجكِ على وتيرتها. أحسنتِ المواظبة.');
+    /* «مناهجك» تُخرِج البناءَ الداخليَّ إلى الطالب، وقد قلنا له
+       إنّه وِردٌ واحد. فيُقال له ما يَعرفه. */
+    return vg('وِردُك كلُّه على وتيرته. أحسنتَ المواظبة.',
+              'وِردُكِ كلُّه على وتيرته. أحسنتِ المواظبة.');
   };
 
   /* ═════════ ٥ · الفراغ ══════════════════════════════════════════
@@ -10987,14 +11180,28 @@ App.mark = function (size, cls) {
     { k: 'all',   t: 'المصحف من أوّله', s: 'من الفاتحة، صفحةً صفحة',  from: 1,   to: 604 }
   ];
   var HOW = [
-    { k: 'half', t: 'وجه',     s: 'نصفُ صفحةٍ في اليوم', rate: 1, soft: true },
-    { k: 'page', t: 'صفحة',    s: 'صفحةٌ كاملةٌ في اليوم', rate: 1 },
-    { k: 'two',  t: 'صفحتان',  s: 'لمن عنده وقتٌ وهِمّة', rate: 2 }
+    /* ══ لا يُوعَد بما لا يُنفَّذ ═══════════════════════════════════
+       كان أوّلُها «وجه — نصفُ صفحةٍ في اليوم»، وهي تُنشئ منهجًا
+       مقدارُه صفحةٌ كاملةٌ كالذي بعدَه: الصفحةُ وحدةُ التطبيقِ كلِّه،
+       ولا نصفَ لها في حسابِه. فكان الخياران واحدًا باسمَين، ووُعِد
+       المبتدئُ بنصفٍ ثمّ كُلِّف كاملًا — وهو أثقلُ ما يُحمَّله أوّلَ
+       يوم.
+
+       والمخرجُ الصادقُ تخفيفُ الوتيرةِ لا تجزئةُ الصفحة: صفحةٌ في
+       كلِّ لقاء، واللقاءاتُ ثلاثةٌ في الأسبوعِ لمن أراد التمهّل.
+       فيُقال له ذلك صراحةً في السؤالِ الذي يَليه. */
+    { k: 'half', t: 'على مَهَل', s: 'صفحةٌ في كلِّ لقاء، وتُقلّل اللقاءات',
+      rate: 1, soft: true },
+    { k: 'page', t: 'صفحة',      s: 'صفحةٌ في اليوم', rate: 1 },
+    { k: 'two',  t: 'صفحتان',    s: 'لمن عنده وقتٌ وهِمّة', rate: 2 }
   ];
   var WHEN = [
     { k: 'daily', t: 'كلَّ يوم',       s: 'سبعةُ أيّام', days: [0,1,2,3,4,5,6] },
     { k: 'work',  t: 'أيّامَ الدوام',  s: 'الأحد إلى الخميس', days: [0,1,2,3,4] },
-    { k: 'five',  t: 'خمسةُ أيّام',    s: 'ويومانِ راحةٌ في آخرِ الأسبوع', days: [0,1,2,3,6] }
+    { k: 'five',  t: 'خمسةُ أيّام',    s: 'ويومانِ راحةٌ في آخرِ الأسبوع', days: [0,1,2,3,6] },
+    /* بابُ المتمهّل: ثلاثةُ لقاءاتٍ في الأسبوع. والمبتدئُ الذي
+       يُتِمّ ثلاثًا خيرٌ من مُجهَدٍ يُخلِف سبعًا. */
+    { k: 'three', t: 'ثلاثةُ أيّام',   s: 'لمن يَبدأ على مَهَل', days: [0,2,4] }
   ];
 
   /* ── ٣ · الشاشة ───────────────────────────────────────────── */
@@ -11067,6 +11274,14 @@ App.mark = function (size, cls) {
         b.appendChild(App.el('span', 'small', o.s));
         b.onclick = function () {
           pick[s.key] = o;
+          /* مَن اختار «على مَهَل» فقد قال إنّه لا يَقوى على كلِّ يوم:
+             فيُرشَّح له التمهّلُ في السؤالِ الذي يَليه، وله أن
+             يُبدِّل. والتخفيفُ في اللقاءاتِ لا في الصفحة. */
+          if (s.key === 'how' && o.k === 'half') {
+            for (var z = 0; z < WHEN.length; z++) {
+              if (WHEN[z].k === 'three') { pick.when = WHEN[z]; break; }
+            }
+          }
           at++;                        /* الجوابُ هو الانتقال */
           draw();
         };
@@ -13100,6 +13315,8 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     var s = App.el('style');
     s.id = 'wd-css';
     s.textContent = [
+      '.qp-slot-bot:not(:empty){display:flex;flex-direction:column;gap:8px;',
+      '  margin-block:14px 4px}',
       '.qp-slot-top:not(:empty){display:flex;flex-direction:column;gap:8px;',
       '  margin-block:2px 12px}',
       '.wd{background:var(--surface-2);border-radius:14px;padding:11px 13px;',
@@ -13120,10 +13337,22 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     document.head.appendChild(s);
   }
 
+  /* ══ الوِردُ تحتَ الصفحةِ لا فوقَها ═══════════════════════════════
+     كان يُرسَم في الشَّقِّ العُلويّ، فيَدفع الصفحةَ إلى أسفلَ فيُقَصّ
+     آخرُ سطورِها خارجَ الشاشة. وحفظُ المصحفِ المدَنيِّ قائمٌ على
+     صورةِ الصفحةِ ومواقعِ آياتِها منها، فقطعُها يَهدم المُرتكَزَ
+     نفسَه — ولا يَظهر العيبُ إلّا في صفحاتِ الوِرد، وهي أولى
+     الصفحاتِ بأن تَسلَم.
+
+     ثمّ إنّ زرَّ «أتمَمتُ الوِرد» قبلَ النصِّ يُغري بالتسجيلِ قبل
+     القراءة — وهي العلّةُ التي عولجت في الرئيسةِ ثمّ عادت هنا.
+     فصار تحتَ الصفحة: يَبلُغه القارئُ بعد أن يَفرغ منها. */
   App.on_('qpage', function (d) {
-    if (!d || !d.top || !P) return;
+    if (!d || !P) return;
+    var host = d.bot || d.slot || d.top;
+    if (!host) return;
     styleOnce();
-    try { draw(d.top, d.p); } catch (e) {}
+    try { draw(host, d.p); } catch (e) {}
   });
 
 }(window.App));
@@ -14083,6 +14312,26 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     '.mk-pg{font-size:13px;color:var(--ink-mut);line-height:1.7;margin-top:12px;' +
       'min-height:1.7em}',
     '.mk-pg b{color:var(--ink)}',
+    '.mk-hint{color:var(--ink-faint)}',
+    /* صفُّ الأفعال: ثلاثةُ أبوابٍ متساويةٍ لا زرٌّ واحدٌ يُقرأ */
+    '.mk-acts{display:flex;gap:8px;margin-top:10px}',
+    '.mk-act{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;',
+    '  justify-content:center;gap:6px;min-height:44px;padding:6px 8px;',
+    '  border-radius:var(--r-pill);background:transparent;color:var(--ink);',
+    '  border:1px solid var(--hair-2);font:inherit;font-size:13px;',
+    '  font-weight:700;cursor:pointer;white-space:normal;text-wrap:balance}',
+    '.mk-act:focus-visible{outline:2px solid var(--gold);outline-offset:2px}',
+    '.mk-act .ico{flex:none}',
+    /* المدى: خلايا بينَ حدَّين تُعلَّم بالذهبِ الباهتِ لا بلونِ المقروء،
+       فلا يُظَنّ أنّ التحديدَ إنجاز. */
+    '.mk-c.rng{box-shadow:0 0 0 1.5px var(--gold) inset}',
+    '.mk-rng-t{cursor:pointer}',
+    '.mk-tams{display:block;width:100%;min-height:44px;background:none;',
+    '  border:0;color:var(--ink-faint);font:inherit;font-size:13px;',
+    '  text-decoration:underline;text-underline-offset:4px;cursor:pointer;',
+    '  margin-top:6px}',
+    '.mk-rng-t.on{background:var(--gold);color:var(--on-accent);',
+    '  border-color:var(--gold)}',
     '.mk-empty{font-size:13px;color:var(--ink-mut);line-height:1.8;margin-top:14px}',
     /* الحركةُ تحت الرغبة وحدَها: لا انتقالَ يُعلن إلّا إن سُمح به، فتبقى
        الحلقةُ ساكنةً تمامًا عند طلب تقليل الحركة. */
@@ -14248,6 +14497,15 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     det.appendChild(next); det.appendChild(body); det.appendChild(prev);
     card1.appendChild(det);
 
+    /* والجزءُ مثلُها: يُقرأ ويُسمَّع ويُمتحَن فيه */
+    card1.appendChild(acts('الجزء المختار', function (what) {
+      var d = info[selJ - 1];
+      if (!d) return;
+      if (what === 'read') return App.go('qpage', { p: d.from, from: d.from, to: d.to });
+      if (what === 'samme') return App.go('tasmee', { p: d.from });
+      App.go('exam', { scope: { kind: 'juz', j: selJ }, go: 1 });
+    }));
+
     if (empty) {
       card1.appendChild(App.el('p', 'mk-empty',
         'ابنِ منهجَك ليبدأ المصحفُ بالامتلاء.'));
@@ -14310,10 +14568,62 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
       bar.appendChild(fb);
     }
 
+    /* ══ المدى: صفحتان تَحُدّانِ ما بينَهما ══════════════════════
+       كانت الخريطةُ تَنتقي صفحةً واحدةً فحسب، والحافظُ يَعمل على
+       مدًى لا على صفحة: «راجعْ من ٥ إلى ١٢». فإذا رُفع هذا المفتاحُ
+       كانت اللمسةُ الأولى أوّلَ المدى والثانيةُ آخرَه، ثمّ يُفتَح
+       المدى أو يُسمَّع أو يُمتحَن فيه. */
+    var rngOn = false, rngA = 0, rngB = 0;
+
+    var rtog = App.el('button', 'chip mk-rng-t');
+    rtog.type = 'button';
+    rtog.textContent = 'حدِّدْ مدًى';
+    rtog.setAttribute('aria-pressed', 'false');
+    rtog.onclick = function () {
+      rngOn = !rngOn;
+      rtog.classList.toggle('on', rngOn);
+      rtog.setAttribute('aria-pressed', rngOn ? 'true' : 'false');
+      rtog.textContent = rngOn ? 'أوقِفِ التحديد' : 'حدِّدْ مدًى';
+      clearRange();
+      pg.innerHTML = rngOn
+        ? 'المسْ أوّلَ صفحةٍ ثمّ آخرَها.'
+        : 'المسْ خليّةً لتعرف موضعها من المصحف.';
+    };
+    lg.appendChild(rtog);
+
+    function clearRange() {
+      for (var i = 1; i <= all; i++) if (cells[i]) cells[i].classList.remove('rng');
+      rngA = rngB = 0;
+    }
+    function paintRange() {
+      var a = Math.min(rngA, rngB || rngA), b = Math.max(rngA, rngB || rngA);
+      for (var i = 1; i <= all; i++) {
+        if (cells[i]) cells[i].classList.toggle('rng', i >= a && i <= b);
+      }
+    }
+
     var pg = App.el('div', 'mk-pg');
     pg.setAttribute('aria-live', 'polite');
     pg.innerHTML = 'المسْ خليّةً لتعرف موضعها من المصحف.';
     card2.appendChild(pg);
+
+    /* صفُّ الأفعال: يُبنى مرّةً ويُملأ بحسَبِ ما انتُقي */
+    function acts(label, go) {
+      var row = App.el('div', 'mk-acts');
+      [['book', 'اقرأ', function () { go('read'); }],
+       ['mic', 'سمِّعْ', function () { go('samme'); }],
+       ['target', 'اختبِرني', function () { go('exam'); }]
+      ].forEach(function (x) {
+        var b = App.el('button', 'mk-act');
+        b.type = 'button';
+        b.innerHTML = App.icon(x[0], 17);
+        b.appendChild(App.el('span', null, x[1]));
+        b.setAttribute('aria-label', x[1] + ' — ' + label);
+        b.onclick = x[2];
+        row.appendChild(b);
+      });
+      return row;
+    }
 
     s2.appendChild(card2);
 
@@ -14357,13 +14667,20 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
         ' · سورة ' + Q.surahName(s);
       /* ولمَ يُنتقى موضعٌ ثمّ لا يُفتح؟ الخريطةُ كانت تُعلّم المربّعَ
          وتَقف، والطالبُ حافظٌ — أولى الناسِ بأن يَقرأ ما علّمه. */
+      /* ولا يُكتفى بالقراءة: مَن انتقى صفحةً فقد يُريد أن يُسمِّعها
+         أو يُمتحَن فيها، والصفحةُ وحدةُ التطبيقِ كلِّه. */
       if (App.Quran) {
-        var go = App.el('button', 'mk-read');
-        go.type = 'button';
-        go.innerHTML = App.icon('book', 17);
-        go.appendChild(App.el('span', null, 'اقرأ الصفحة'));
-        go.onclick = function () { App.go('qpage', { p: p }); };
-        pg.appendChild(go);
+        /* والطمسُ بابٌ رابعٌ خافت: اختبارٌ على صورةِ الصفحةِ نفسِها */
+        var tm = App.el('button', 'mk-tams');
+        tm.type = 'button';
+        tm.textContent = 'أو اطمِسْ هذه الصفحةَ واختبِرْ نفسك';
+        tm.onclick = function () { App.go('tams', { p: p }); };
+        pg.appendChild(acts('صفحة ' + App.ar(p), function (what) {
+          if (what === 'read') return App.go('qpage', { p: p });
+          if (what === 'samme') return App.go('tasmee', { p: p });
+          App.go('exam', { scope: { kind: 'page', p: p }, go: 1 });
+        }));
+        pg.appendChild(tm);
       }
       pickJuz(Q.juzOf(p), false);       /* المَشهدان مرتبطان: الخليّةُ تُنتقي جزأها */
     }
@@ -14389,7 +14706,31 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
 
     map.addEventListener('click', function (e) {
       var c = e.target.closest('.mk-c');
-      if (c) pickPage(+c.dataset.p);
+      if (!c) return;
+      var n = +c.dataset.p;
+      if (!rngOn) { pickPage(n); return; }
+
+      /* الأولى حدٌّ، والثانيةُ حدٌّ، والثالثةُ تَبدأ مدًى جديدًا */
+      if (!rngA || (rngA && rngB)) { clearRange(); rngA = n; rngB = 0; }
+      else { rngB = n; }
+      paintRange();
+      var a = Math.min(rngA, rngB || rngA), b = Math.max(rngA, rngB || rngA);
+      pg.innerHTML = '';
+      var ttl = App.el('b', null, a === b ? 'الصفحة ' + App.ar(a)
+        : 'الصفحات ' + App.ar(a) + ' – ' + App.ar(b));
+      pg.appendChild(ttl);
+      if (!rngB) {
+        pg.appendChild(App.el('span', 'mk-hint', ' — والآنَ المسْ آخرَ صفحة.'));
+        return;
+      }
+      pg.appendChild(App.el('span', 'mk-hint',
+        ' · ' + App.ar(b - a + 1) + ' صفحة'));
+      pg.appendChild(acts('الصفحات ' + App.ar(a) + ' إلى ' + App.ar(b),
+        function (what) {
+          if (what === 'read') return App.go('qpage', { p: a, from: a, to: b });
+          if (what === 'samme') return App.go('tasmee', { p: a });
+          App.go('exam', { scope: { kind: 'range', from: a, to: b }, go: 1 });
+        }));
     });
 
     /* أوّلُ ما يُنتقى: الجزءُ الذي يقف عنده الطالبُ الآن، وإلّا الأوّل */
@@ -14510,6 +14851,10 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
   var wrap = null;       /* غلافُ الصفحةِ المرسومةِ الآن */
   var sizeBox = null;    /* لوحُ ضبطِ الحرف */
   var curP = 1;
+  /* حدُّ الوِردِ المفتوح: يُحفَظ لأنّ التقليبَ كان يَنساه — تُفتَح
+     الصفحاتُ ٥ إلى ٨ ثمّ تُقلَّب واحدةً فيَضيع الحدّ، فلا يُعرَف
+     بعدُ أين أوّلُ الوِردِ ليُرجَع إليه. */
+  var curFrom = 0, curTo = 0;
   var backTo = 0;        /* صفحةٌ نَعود إليها إن أُغلقت صحيفةٌ فوقَنا */
 
   function cfg() {
@@ -14990,7 +15335,8 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
   function turn(dir) {
     var p = curP + dir;
     if (p < 1 || p > Q.TOTAL_PAGES) return;
-    App.go('qpage', { p: p });
+    /* ويُحمَل الحدُّ معه: التقليبُ داخلَ الوِردِ لا يُخرِج منه */
+    App.go('qpage', { p: p, from: curFrom || 0, to: curTo || 0 });
   }
 
   /* ── أين يُمرَّر النصّ ──
@@ -15142,6 +15488,8 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
 
   App.screen('qpage', function (params) {
     var p = Math.max(1, Math.min(Q.TOTAL_PAGES, (params && +params.p) || 1));
+    if (params && +params.from) { curFrom = +params.from; curTo = +params.to || curFrom; }
+    else if (params && params.loose) { curFrom = curTo = 0; }
     curP = p;
     here = true;
     hold();
@@ -15194,6 +15542,16 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     slot.dataset.page = String(p);
     foot.appendChild(slot);
 
+    /* ── مَشجبٌ ظاهرٌ تحتَ الصفحة ──
+       ‎qp-slot‎ يَنزل في الدُّرجِ المطويّ، فما عُلِّق فيه لا يُرى حتى
+       يُفتَح. وبطاقةُ الوِردِ لا تَحتمل ذلك: هي خاتمةُ العملِ لا
+       أداةٌ من أدواته. فلها مَشجبٌ ثانٍ تحتَ الورقةِ مباشرةً، لا
+       يُطوى ولا يُزاحِم النصَّ فوقَه. */
+    var botSlot = App.el('div', 'qp-slot-bot');
+    botSlot.id = 'qp-slot-bot';
+    botSlot.dataset.page = String(p);
+    foot.appendChild(botSlot);
+
     /* ── شريطٌ واحدٌ لا أربعةُ صفوف ──
        قال صاحبُ التطبيق: «أريد التلاوةَ أن تكون مصحفًا، تلاوةً فقط.
        أُقلّل الأدواتِ أو أضعها في شريطٍ واحد».
@@ -15204,15 +15562,29 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
        فصار الكلُّ سطرًا واحدًا لاصقًا بأسفلِ الشاشة: فاتحُ الأدواتِ
        وعلامةٌ وتقليبٌ ورقمُ الصفحة. وما عدا ذلك يَنزل في الدُّرج. */
     var bar = App.el('div', 'qp-bar');
-    App.emit('qpage', { p: p, slot: slot, top: topSlot, bar: bar, verses: verses });
+    App.emit('qpage', { p: p, slot: slot, top: topSlot, bot: botSlot,
+                        bar: bar, verses: verses });
     shelve(slot, foot, bar);
 
     var prev = navBtn(-1, 'السابقة', p > 1);
     var next = navBtn(1, 'التالية', p < Q.TOTAL_PAGES);
     prev.classList.add('qp-b');
     next.classList.add('qp-b');
-    var num = App.el('span', 'qp-n', App.ar(p));
-    num.setAttribute('aria-label', 'صفحة ' + App.ar(p) + ' من ' + App.ar(Q.TOTAL_PAGES));
+    /* ══ رقمُ الصفحةِ بابٌ لا خبر ═══════════════════════════════
+       قال صاحبُ التطبيق: مَن أتمّ وِردَه وأراد صفحةً قبلَه لَزِمه
+       أن يَرجع بالصفحاتِ واحدةً واحدةً حتى يَبلُغها. ولم يَكن في
+       الذيلِ إلّا خطوتانِ: السابقةُ والتالية. فمَن جاوز عشرًا
+       عاد عشرَ لمسات.
+
+       فصار الرقمُ — وهو في وسطِ الذيلِ بين الخطوتَين — زرًّا
+       يَفتح وثبةً: صفحةٌ بعينِها، أو حدُّ الوِردِ إن كان مفتوحًا
+       على مدًى، أو العلامةُ إن كانت موضوعة. */
+    var num = App.el('button', 'qp-n');
+    num.type = 'button';
+    num.textContent = App.ar(p);
+    num.setAttribute('aria-label',
+      'صفحة ' + App.ar(p) + ' من ' + App.ar(Q.TOTAL_PAGES) + '؛ المِسْ للوثوب');
+    num.onclick = function () { App.sheet('jump', { p: p, from: curFrom, to: curTo }); };
     bar.appendChild(prev);
     bar.appendChild(num);
     bar.appendChild(next);
@@ -15355,6 +15727,19 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     return box;
   }
 
+  /* نصيبُ المختلفِ من الآية: صفرٌ إذا تطابقتا، وواحدٌ إذا لم
+     تَشتركا في كلمة. وبه يُعرَف أهذا شَبَهٌ يُخشى منه الالتباسُ
+     أم اشتراكٌ في معنًى لا في لفظ. */
+  function diffShare(text, refText) {
+    var w = (text || '').split(/\s+/).filter(Boolean);
+    if (!w.length || !refText) return 1;
+    var a = w.map(Q.strip);
+    var b = refText.split(/\s+/).filter(Boolean).map(Q.strip);
+    var keep = lcsKeep(a, b), n = 0, i;
+    for (i = 0; i < w.length; i++) if (!keep[i]) n++;
+    return n / w.length;
+  }
+
   function verseRow(v, isSelf, refText) {
     var r = App.el('article', 'sh-v' + (isSelf ? ' is-self' : ''));
     var head = App.el('div', 'sh-h');
@@ -15392,11 +15777,106 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     var rf = Q.verse(ref.s, ref.a);
     var refText = rf ? rf.t : ref.t;
 
+    /* ══ لا يُقابَل الطويلُ بالقصير ══════════════════════════════
+       رُئي في صفحةٍ: آيةٌ من سبعِ كلماتٍ مقابلَ آيةٍ من أربعين،
+       فكلُّ كلماتِ الثانيةِ مُعلَّمةٌ لأنّها كلَّها تَفترق — وإذا
+       كان كلُّ شيءٍ مُعلَّمًا فلا شيءَ مُعلَّم. وليس هذا تشابُهًا
+       يُخشى منه الزللُ أصلًا: الحافظُ لا يَلتبس عليه سبعٌ بأربعين.
+       فتُسقَط المقابلةُ إذا تباعد الطولان، وتُعرَض الآيةُ بلا
+       تعليمٍ إذا جاوز الفارقُ نصفَها. */
+    var refN = refText.split(/\s+/).filter(Boolean).length;
+    var shown = 0;
     g.verses.forEach(function (v) {
       var isSelf = ('' + v.s + ':' + v.a) === ('' + ref.s + ':' + ref.a);
+      if (!isSelf) {
+        var fv = Q.verse(v.s, v.a);
+        var n = ((fv ? fv.t : v.t) || '').split(/\s+/).filter(Boolean).length;
+        var ratio = Math.min(n, refN) / Math.max(n, refN, 1);
+        if (ratio < 0.5) return;          /* طولانِ متباعدان */
+        /* ولا يُقابَل ما لا يُشبِه: إن جاوز المختلفُ نصفَ الآيةِ
+           فهو اشتراكٌ في معنًى لا شَبَهٌ في لفظ، ولا يَلتبس على
+           حافظٍ قطّ. وعَرضُه تشويشٌ مَحض. */
+        if (diffShare((fv ? fv.t : v.t), refText) > 0.5) return;
+      }
+      shown++;
       c.appendChild(verseRow(v, isSelf, isSelf ? null : refText));
     });
+    if (shown < 2) return null;           /* لم يَبقَ ما يُقابَل */
+
+    /* ══ وتُختبَر لا تُقابَل وحسب ══════════════════════════════════
+       العَرضُ للعين، والزللُ يَقع في اللسان. فمَن نظر في الموضعَين
+       ورآهما مفترقَين ظنّ أنّه أمِنَ — والمِحَكُّ أن يُسأَل: أيُّ
+       اللفظَين في هذا الموضع؟ سؤالٌ واحدٌ يَكشف ما لا يَكشفه نظرُ
+       ساعة. */
+    var pool = [];
+    g.verses.forEach(function (v) {
+      var fv = Q.verse(v.s, v.a);
+      if (fv) pool.push(fv);
+    });
+    if (pool.length >= 2) c.appendChild(quizRow(pool));
     return c;
+  }
+
+  function quizRow(pool) {
+    var wrap = App.el('div', 'sh-q');
+    var go = App.el('button', 'btn btn-ghost btn-block sh-qgo');
+    go.type = 'button';
+    go.textContent = 'اختبِرني في هذه المواضع';
+    go.onclick = function () { ask(); };
+    wrap.appendChild(go);
+
+    function ask() {
+      wrap.innerHTML = '';
+      /* المسؤولُ عنه موضعٌ بعينه، والخياراتُ ألفاظُ المجموعةِ كلِّها */
+      var i = Math.floor(Math.random() * pool.length);
+      var right = pool[i];
+      var q = App.el('p', 'sh-qq');
+      q.textContent = 'أيُّ هذه الألفاظِ في ' + Q.name(right.s)
+        + ' ' + App.ar(right.a) + '؟';
+      wrap.appendChild(q);
+
+      var order = pool.slice();
+      for (var k = order.length - 1; k > 0; k--) {
+        var j = Math.floor(Math.random() * (k + 1));
+        var t = order[k]; order[k] = order[j]; order[j] = t;
+      }
+      var answered = false;
+      order.forEach(function (v) {
+        var b = App.el('button', 'sh-qa');
+        b.type = 'button';
+        b.textContent = v.t;
+        b.onclick = function () {
+          if (answered) return;
+          answered = true;
+          var hit = (v.s === right.s && v.a === right.a);
+          [].forEach.call(wrap.querySelectorAll('.sh-qa'), function (x) {
+            x.disabled = true;
+          });
+          b.classList.add(hit ? 'is-hit' : 'is-miss');
+          if (!hit) {
+            [].forEach.call(wrap.querySelectorAll('.sh-qa'), function (x, n) {
+              if (order[n].s === right.s && order[n].a === right.a) {
+                x.classList.add('is-hit');
+              }
+            });
+          }
+          var say = App.el('p', 'sh-qv');
+          say.textContent = hit
+            ? 'أصبت. وهذا هو الموضعُ بعينه.'
+            : 'ليس هذا. والمُعلَّمُ هو لفظُ ' + Q.name(right.s)
+              + ' ' + App.ar(right.a) + '.';
+          wrap.appendChild(say);
+          var ag = App.el('button', 'btn btn-quiet btn-block');
+          ag.type = 'button';
+          ag.style.marginBlockStart = '10px';
+          ag.textContent = 'موضعٌ آخر';
+          ag.onclick = ask;
+          wrap.appendChild(ag);
+        };
+        wrap.appendChild(b);
+      });
+    }
+    return wrap;
   }
 
   App.screen('shabih', function (params) {
@@ -15432,13 +15912,37 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     });
 
     if (!groups.length) {
+      /* وسطرٌ واحدٌ ثمّ شاشةٌ بيضاءُ بطولها خبرٌ بلا باب: مَن فتحها
+         وقف. فيُقال له إنّ خلوَّ الصفحةِ خيرٌ له، ويُفتَح له بابُ
+         العودةِ إلى صفحتِه صريحًا. */
       var e = App.el('p', 'sh-none');
-      e.textContent = 'ليس في هذه الصفحة ما يُشبه غيرَه مما أُحصي.';
+      e.textContent = 'ليس في هذه الصفحةِ ما يُشبه غيرَه ممّا أُحصي — '
+        + 'وهذا في صالحك: لا موضعَ هنا يُخشى عليك منه الالتباس.';
       w.appendChild(e);
+      var bk = App.el('button', 'btn btn-pri btn-block');
+      bk.type = 'button';
+      bk.style.marginBlockStart = '16px';
+      bk.textContent = 'عُدْ إلى الصفحة';
+      bk.onclick = function () { App.back(); };
+      w.appendChild(bk);
       return w;
     }
 
-    groups.forEach(function (g) { w.appendChild(groupCard(g)); });
+    var drew = 0;
+    groups.forEach(function (g) {
+      var card = groupCard(g);
+      if (card) { w.appendChild(card); drew++; }
+    });
+    if (!drew) {
+      w.appendChild(App.el('p', 'sh-none',
+        'لا شيءَ في هذه الصفحةِ يُشبه غيرَه شَبَهًا يُخشى منه الالتباس.'));
+      var bk2 = App.el('button', 'btn btn-pri btn-block');
+      bk2.type = 'button';
+      bk2.style.marginBlockStart = '16px';
+      bk2.textContent = 'عُدْ إلى الصفحة';
+      bk2.onclick = function () { App.back(); };
+      w.appendChild(bk2);
+    }
     return w;
   }, { full: true });
 
@@ -15451,6 +15955,17 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     '.sh-g{margin-block-start:16px;padding:13px 14px;background:var(--surface);',
     '  border:1px solid var(--hair);border-radius:var(--r-lg)}',
     '.sh-k{margin-bottom:9px;font-size:11.5px;font-weight:800;color:var(--ink-faint)}',
+    '.sh-q{margin-block-start:12px;padding-block-start:12px;',
+    '  border-block-start:1px solid var(--hair-2)}',
+    '.sh-qq{margin:0 0 10px;font-size:14px;font-weight:700;color:var(--ink)}',
+    '.sh-qa{display:block;width:100%;min-height:48px;margin-block-end:8px;',
+    '  padding:11px 13px;border-radius:var(--r-lg);background:var(--paper);',
+    '  border:1px solid var(--hair-2);color:var(--ink);font:inherit;',
+    '  font-size:15px;line-height:1.9;text-align:start;cursor:pointer}',
+    '.sh-qa:focus-visible{outline:2px solid var(--gold);outline-offset:2px}',
+    '.sh-qa.is-hit{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}',
+    '.sh-qa.is-miss{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}',
+    '.sh-qv{margin:4px 0 0;font-size:13px;line-height:1.8;color:var(--ink-mut)}',
     '.sh-v{padding-block:11px}',
     '.sh-v + .sh-v{border-top:1px solid var(--hair-2)}',
     '.sh-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;',
@@ -15651,6 +16166,28 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     var s = App.state.samme;
     return (s && +s.p > 0 && +s.p <= 604) ? +s.p : 0;
   }
+
+  /* ══ الافتراضُ يَقع على ما يَعنيه ═════════════════════════════════
+     كانت الشاشةُ تَفتح على «صفحة ١ — الفاتحة» لمن لم يُسمّع قطّ،
+     وطالبُ جزءِ عمّ وِردُه الصفحةُ ٥٨٢. فأوّلُ ما يَراه موضعٌ لا
+     يَحفظه، ويَلزمه أن يَمرّ بأربعةِ قراراتٍ قبل أوّلِ آية.
+
+     فيُفتَح على وِردِ اليوم: أوّلِ صفحةٍ مستحقّةٍ من مناهجه. فإن
+     لم يَكن له وِردٌ اليومَ فآخرُ ما سمّع، فإن لم يَكن فأوّلُ ما
+     حَفِظ، ولا يُرجَع إلى الفاتحةِ إلّا لمن لا منهجَ له. */
+  function todayPage() {
+    var P = App.Plans, out = 0, first = 0;
+    if (!P) return 0;
+    (App.state.plans || []).forEach(function (p) {
+      if (p.bar) return;
+      if (!first) first = p.from;
+      if (out) return;
+      var r = null;
+      try { r = P.todayRange(p); } catch (e) {}
+      if (r && r.from) out = r.from;
+    });
+    return out || first || 0;
+  }
   function remember(p) {
     App.state.samme = { p: +p, at: App.dateKey() };
     App.save();
@@ -15726,7 +16263,7 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
 
        ولا رقمَ لاتينيًّا في قائمة: الصفحاتُ والآياتُ تُعرَض
        أسماءً مرقومةً بالهنديّة. */
-    var cur = lastPage() || 1;
+    var cur = todayPage() || lastPage() || 1;
     var mode = 'page';
     var R = { from: cur, to: cur, s: 0, a1: 0, a2: 0 };
 
@@ -16137,6 +16674,25 @@ if (window.App && window.App.ownState) window.App.ownState('samme');
     var box = App.el('div', 'tm-ayah tm-dim');
     var words = String(v.t).split(/\s+/).filter(Boolean);
     var half = Math.ceil(words.length / 2);
+
+    /* والمستورةُ كالمكشوفة: ما ظَهر منها يَظهر بخطِّ المصحف، وما
+       سُتِر مسطّرةٌ بلا نصّ. و«أوائلُ الكلمات» لا تُرسَم بالمدَنيِّ:
+       الرمزُ كلمةٌ تامّةٌ لا تُجزَّأ، فيُرجَع فيها إلى النسخ. */
+    var gl = (r === 1) ? null : glyphsOf(v);
+    if (gl && gl.length >= words.length + 1) {
+      box.classList.add('tm-madani');
+      words.forEach(function (word, i) {
+        var open = r === 0 ? i < half : (r === 2 ? i === 0 : false);
+        if (!open) { box.appendChild(bar(word)); return; }
+        var g = App.el('span', 'tm-w');
+        g.style.fontFamily = '"' + App.Layout.fonts[gl[i][1]] + '"';
+        g.textContent = String.fromCodePoint(gl[i][0]);
+        g.setAttribute('aria-label', word);
+        box.appendChild(g);
+      });
+      return box;
+    }
+
     words.forEach(function (word, i) {
       if (i) box.appendChild(document.createTextNode(' '));
       if (r === 1) {                                   /* أوائلُ الكلمات */
@@ -16155,10 +16711,65 @@ if (window.App && window.App.ownState) window.App.ownState('samme');
   /* ‎pick‎ مصفوفةٌ تَجمع ما لُمِس. وبها تَصير كلُّ كلمةٍ زرًّا، ولا
      تُبدَّل حروفُها ولا يُزاد عليها شيء: النصُّ هو النصُّ، وإنّما
      لُفَّ في وعاءٍ يُلمَس. ومن لم يَلمس شيئًا فحالُه كما كانت. */
+  /* ══ رسمُ المصحفِ في التسميع ═══════════════════════════════════
+     الطالبُ حَفِظ بخطِّ المصحفِ المدَنيِّ وبمواقعِ كلماتِه ووقفاتِه،
+     ثمّ يُسمَّع بخطِّ نسخٍ عاديّ: فالاسترجاعُ يَجري في سياقٍ غيرِ
+     سياقِ الحفظِ فيَضعف أثرُه — وهذا من أثبتِ ما يُقال في الحفظ.
+
+     وكان متعذِّرًا: الرسمُ بنيةُ سطورٍ لا آيات. فأُضيفت حدودُ
+     الآياتِ إلى بياناتِ الرسمِ من مصدرِها (مع كلِّ رمزٍ مفتاحُ
+     آيتِه)، فصار لكلِّ آيةٍ حصّتُها من رموزِ صفحتِها — وقُوبل
+     ذلك بالنصِّ في ستِّ آلافٍ ومئتَين وستٍّ وثلاثين آيةً فطابق.
+
+     والرمزُ لا يُقرأ: هو حرفٌ في نطاقٍ خاصٍّ بالخطّ. فيُعلَّق على
+     كلِّ زرٍّ لفظُه الحقيقيُّ في ‎aria-label‎ ليَقرأه قارئُ الشاشة. */
+  function glyphsOf(v) {
+    if (!App.Layout || !App.Layout.verse) return null;
+    if (!App.QFont || !App.QFont.enabled() || !App.QFont.ready(v.p)) return null;
+    var g = App.Layout.verse(v.p, v.s, v.a);
+    if (!g || !g.length) return null;
+    return g;
+  }
+
   function fullBox(v, pick) {
     var box = App.el('div', 'tm-ayah');
     var was = wordsOf(v);
     var words = String(v.t).split(/\s+/).filter(Boolean);
+
+    var gl = glyphsOf(v);
+    if (gl && gl.length >= words.length + 1) {
+      box.classList.add('tm-madani');
+      words.forEach(function (word, i) {
+        var w = pick ? App.el('button', 'tm-w') : App.el('span', 'tm-w');
+        if (pick) w.type = 'button';
+        w.style.fontFamily = '"' + App.Layout.fonts[gl[i][1]] + '"';
+        w.textContent = String.fromCodePoint(gl[i][0]);
+        w.setAttribute('aria-label', pick ? 'تعثّرتُ في: ' + word : word);
+        if (was && +was[i] > 0) w.classList.add('tm-was');
+        if (pick) {
+          w.setAttribute('aria-pressed', 'false');
+          w.onclick = function () {
+            var at = pick.indexOf(i);
+            if (at < 0) pick.push(i); else pick.splice(at, 1);
+            var on = pick.indexOf(i) >= 0;
+            w.classList.toggle('tm-on', on);
+            w.setAttribute('aria-pressed', String(on));
+          };
+        }
+        box.appendChild(w);
+      });
+      /* ما بَقِي من الرموزِ رأسُ الآيةِ وما قبلَه من علاماتٍ كالسجدة */
+      var k;
+      for (k = words.length; k < gl.length; k++) {
+        var m = App.el('span', 'tm-n tm-gn');
+        m.style.fontFamily = '"' + App.Layout.fonts[gl[k][1]] + '"';
+        m.textContent = String.fromCodePoint(gl[k][0]);
+        m.setAttribute('aria-label', k === gl.length - 1 ? 'آية ' + ar(v.a) : '');
+        box.appendChild(m);
+      }
+      return box;
+    }
+
     words.forEach(function (word, i) {
       if (i) box.appendChild(document.createTextNode(' '));
       if (!pick) { box.appendChild(document.createTextNode(word)); return; }
@@ -16223,8 +16834,24 @@ if (window.App && window.App.ownState) window.App.ownState('samme');
     var a2 = (params && +params.a2) || 0;
     var sIn = (params && +params.s) || 0;
 
-    var list = only ? slipsIn(all) : all.slice();
-    if (!only && sIn && (a1 || a2)) {
+    /* ══ الوصل: آخرُ الصفحةِ وأوّلُ التالية ═════════════════════════
+       أكثرُ زللِ الحُفّاظِ عند حدودِ الصفحات: يَقف عند آخرِ سطرٍ فلا
+       يَدري بِمَ تَبدأ التاليةُ — لأنّه حَفِظ كلَّ صفحةٍ وحدَها ولم
+       يَصِلْ بينَهما قطّ. وليس في التطبيقِ ما يُعالج هذا: كلُّ
+       جلساتِه داخلَ صفحةٍ واحدة.
+
+       فجلسةٌ قصيرةٌ من أربعِ آيات: آخرُ آيتَين من هذه وأوّلُ آيتَين
+       من تلك. لا تُطيل، وتُصيب الموضعَ بعينِه. */
+    var bridge = !!(params && params.bridge);
+    var list;
+    if (bridge) {
+      var nx = Q.page(Math.min(Q.TOTAL_PAGES, p + 1)) || [];
+      list = all.slice(-2).concat(nx.slice(0, 2));
+      only = false;
+    } else {
+      list = only ? slipsIn(all) : all.slice();
+    }
+    if (!bridge && !only && sIn && (a1 || a2)) {
       list = list.filter(function (v) {
         if (v.s !== sIn) return false;
         if (a1 && v.a < a1) return false;
@@ -16253,8 +16880,10 @@ if (window.App && window.App.ownState) window.App.ownState('samme');
     /* موضعُك من المدى يُقال، فلا تَضيع في وسطِ جزءٍ لا تَعرف كم
        بقي منه. ويُحمَل أوّلُ المدى معه لأجلِ هذا السطرِ وحدَه. */
     var from0 = Math.min(p, (params && +params.from) || p);
-    t2.textContent = App.join(only ? 'ما زُلّ فيه' : 'تسميع',
-      'صفحة ' + ar(p) + (to > from0 ? ' من ' + ar(from0) + '–' + ar(to) : ''));
+    t2.textContent = bridge
+      ? App.join('وَصْل', 'آخرُ ' + ar(p) + ' وأوّلُ ' + ar(p + 1))
+      : App.join(only ? 'ما زُلّ فيه' : 'تسميع',
+          'صفحة ' + ar(p) + (to > from0 ? ' من ' + ar(from0) + '–' + ar(to) : ''));
     tt.appendChild(t2);
     top.appendChild(tt);
     var quit = App.el('button', 'btn btn-quiet btn-sm tm-quit');
@@ -16428,7 +17057,22 @@ if (window.App && window.App.ownState) window.App.ownState('samme');
       if (sh) sh.scrollTop = 0; else window.scrollTo(0, 0);
     }
 
-    function finish() { over = true; paint(); }
+    function finish() {
+      over = true;
+      /* ══ سِجِلُّ التسميع ══════════════════════════════════════════
+         لم يَكن في التطبيقِ أثرٌ لِما سُمِّع: يُعرَف ما حُفِظ وما زُلّ
+         فيه، ولا يُعرَف أيُّ صفحةٍ عُرِضت على لسانٍ قطّ. وأصلُ
+         الحَلَقةِ مبنيٌّ عليه: لا يُعطى الطالبُ جديدًا حتى يُسمّع
+         وِردَ أمسِه. فتُقيَّد الصفحةُ بيومها، وهي كلمةٌ واحدةٌ في
+         الحالةِ لا بناءٌ جديد. */
+      try {
+        var S = App.state;
+        if (!S.sama || typeof S.sama !== 'object') S.sama = {};
+        S.sama[p] = App.dateKey();
+        App.save();
+      } catch (e) {}
+      paint();
+    }
 
     /* ── الختام: ما صَنَعتَه، وأينَ زَلَلت، وما يُفعَل به الآن ── */
     function closing() {
@@ -16510,6 +17154,14 @@ if (window.App && window.App.ownState) window.App.ownState('samme');
         acts.appendChild(act('سمِّع الصفحةَ التالية', 'btn-ghost', function () {
           App.go('tasmee', { p: p + 1 });
         }));
+      }
+      /* والوصلُ بابٌ قائمٌ بنفسِه في الختام: هو الموضعُ الذي يَقف
+         عندَه الحافظُ، ويَمرّ به الطالبُ وقد فرغ من الصفحةِ توًّا. */
+      if (!bridge && p < Q.TOTAL_PAGES) {
+        acts.appendChild(act('صِلْ: آخرُ هذه الصفحةِ وأوّلُ التالية',
+          'btn-ghost', function () {
+            App.go('tasmee', { p: p, bridge: 1 });
+          }));
       }
       acts.appendChild(act('إلى الصفحة', 'btn-quiet', function () {
         App.go('qpage', { p: p });
@@ -16645,6 +17297,12 @@ if (window.App && window.App.ownState) window.App.ownState('samme');
        فالآيةُ تَبقى آيةً تُقرأ لا صفًّا من الأزرار. وإنّما يَظهر
        أثرُ اللمسِ بعد اللمس. ومساحةُ اللمسِ موسَّعةٌ بالحشوِ لا
        بالتباعد، فلا يَنفرط نظمُ الكلامِ لأجلِ الإصبع. */
+    /* رسمُ المصحف: الرموزُ متلاصقةٌ بطبعِها فلا فراغَ بينها،
+       والسطرُ يَتوسّط ويَكبُر قليلًا لأنّ الرمزَ أدقُّ من النسخ. */
+    '.tm-madani{font-size:1.18em;line-height:2.25;text-align:center;',
+    '  word-spacing:0}',
+    '.tm-madani .tm-w{padding:1px 0}',
+    '.tm-gn{font-size:1em}',
     '.tm-w{font:inherit;color:inherit;background:none;border:0;padding:1px 2px;',
     '  margin:0;border-radius:6px;cursor:pointer;-webkit-tap-highlight-color:transparent}',
     '.tm-w.tm-on{box-shadow:inset 0 -3px 0 var(--gold);color:var(--ink)}',
@@ -17132,18 +17790,11 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     else d.slot.insertBefore(b, d.slot.firstChild);
   });
 
-  /* ومدخلٌ من شاشةِ التسميعِ نفسِها: قال صاحبُ التطبيقِ وهو فيها
-     «هذه الطريقةُ القديمة» — والجديدةُ كانت في ملفِّ تجربةٍ لا
-     يَبلغه أحد. فصارت بجوارها، في رأسِ الشاشةِ لا في ذيلها. */
-  App.on_('tasmee', function (d) {
-    if (!d || !d.slot || !SR) return;
-    styleOnce();
-    var b = App.el('button', 'btn btn-ghost btn-block sa-entry');
-    b.type = 'button';
-    b.textContent = 'اسرُدْ بصوتك، والصفحةُ تَتبعك';
-    b.onclick = function () { App.go('sama', { p: d.p }); };
-    d.slot.appendChild(b);
-  });
+  /* ══ ولا يُعرَض البابُ ثلاثَ مرّات ══════════════════════════════
+     كان هذا المدخلُ يَتصدّر شاشةَ السترِ والكشف، وهو معروضٌ قبلَها
+     في «سمِّع» وفي أدواتِ الصفحة. والطالبُ إذا دخل السترَ والكشفَ
+     فقد اختار طريقتَه، فعَرضُ طريقةٍ أخرى فوقَ عملِه صَرْفٌ عنه لا
+     دَلالةٌ عليه. فحُذف المدخلُ الثالث، وبَقي البابانِ قبلَه. */
 
   var done = false;
   function styleOnce() {
@@ -18983,6 +19634,16 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     } else {
       if (scope.kind === 'juz') {
         for (p = Q.juzStart(scope.j); p <= Q.juzEnd(scope.j); p++) pages.push(p);
+      } else if (scope.kind === 'page') {
+        /* الصفحةُ وحدةُ التطبيقِ كلِّه — بها يُقاس الوِردُ وتُوضَع
+           العلامةُ ويُجمَع الزلل — فأن يُمتحَن بها أقربُ إلى عملِه
+           من الجزءِ والسورة. */
+        pages = [Math.max(1, Math.min(Q.TOTAL_PAGES, +scope.p || 1))];
+      } else if (scope.kind === 'range') {
+        var a = Math.max(1, Math.min(Q.TOTAL_PAGES, +scope.from || 1));
+        var b = Math.max(1, Math.min(Q.TOTAL_PAGES, +scope.to || a));
+        if (b < a) { var t = a; a = b; b = t; }
+        for (p = a; p <= b; p++) pages.push(p);
       } else {
         pages = M.known ? M.list.slice() : [];
         if (!pages.length) for (p = 1; p <= Q.TOTAL_PAGES; p++) pages.push(p);
@@ -19597,11 +20258,30 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
 
     var plan = planTypes(n), list = [], used = {}, i, j;
 
+    /* ولا يُسأَل عن موضعٍ يَعرفه السائلُ نفسُه: مَن اختار صفحةً
+       بعينِها فسُئل «من أيِّ جزءٍ هذه الآية؟» كان الجوابُ في
+       ترويسةِ الشاشةِ أمامَه — سؤالٌ لا يُقيس حفظًا. فتُطرَح
+       أصنافُ الموضعِ من نطاقٍ لا موضعَ فيه. */
+    var narrow = (scope.kind === 'page')
+      || (scope.kind === 'range' && (scope.to - scope.from) < 2);
+    var DROP = narrow ? { whereJuz: 1, whereSurah: 1, pageHead: 1, pageTail: 1 } : {};
+    /* ونطاقُ الجزءِ الواحدِ كذلك: سُئل الطالبُ «من أيِّ جزءٍ هذه
+       الآية؟» وفي ترويسةِ الشاشةِ فوقَ السؤالِ مكتوبٌ «الجزء ٣٠».
+       سؤالٌ جوابُه مطبوعٌ فوقَه لا يَقيس حفظًا. */
+    if (scope.kind === 'juz') DROP.whereJuz = 1;
+    if (scope.kind === 'surah') DROP.whereSurah = 1;
+    if (narrow || DROP.whereJuz || DROP.whereSurah) {
+      plan = plan.filter(function (t) { return !DROP[t]; });
+      while (plan.length < n) plan.push(plan.length % 2 ? 'wording' : 'next');
+    }
+
     for (i = 0; i < plan.length; i++) {
       var got = null;
       /* الصنفُ المطلوبُ أوّلًا، ثمّ سائرُ الأصنافِ بترتيبِ النفع */
       var seq = [plan[i]];
-      for (j = 0; j < ORDER.length; j++) if (ORDER[j] !== plan[i]) seq.push(ORDER[j]);
+      for (j = 0; j < ORDER.length; j++) {
+        if (ORDER[j] !== plan[i] && !DROP[ORDER[j]]) seq.push(ORDER[j]);
+      }
       for (j = 0; j < seq.length && !got; j++) {
         var tries = 0;
         while (tries++ < 26) {
@@ -19644,7 +20324,7 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
 
   /* اختيارُ القارئِ يَبقى بين الفتحتَين: من امتَحن جزأه الثامنَ
      ثمّ أعاد لا يُسأل عن النطاقِ من جديد. */
-  var PICK = { kind: 'all', j: 0, s: 0, n: 10, segs: 0 };
+  var PICK = { kind: 'all', j: 0, s: 0, p: 0, from: 0, to: 0, n: 10, segs: 0 };
 
   /* أصنافٌ موضعُ الآيةِ فيها هو المسؤولُ عنه، فلا يُذكَر جزؤُها في
      الترويسةِ ولا يُلمَّح إليه. */
@@ -19667,6 +20347,10 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
       PICK.kind = params.scope.kind;
       if (params.scope.j) PICK.j = params.scope.j;
       if (params.scope.s) PICK.s = params.scope.s;
+      if (params.scope.p) PICK.p = params.scope.p;
+      if (params.scope.from) PICK.from = params.scope.from;
+      if (params.scope.to) PICK.to = params.scope.to;
+      PICK._set = 1;
       if (params.n) PICK.n = params.n;
       if (params.go) start();
     }
@@ -19676,12 +20360,21 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     function scopeNow() {
       if (PICK.kind === 'juz' && PICK.j) return { kind: 'juz', j: PICK.j };
       if (PICK.kind === 'surah' && PICK.s) return { kind: 'surah', s: PICK.s };
+      if (PICK.kind === 'page' && PICK.p) return { kind: 'page', p: PICK.p };
+      if (PICK.kind === 'range' && PICK.from) {
+        return { kind: 'range', from: PICK.from, to: PICK.to || PICK.from };
+      }
       return { kind: 'all' };
     }
 
     function scopeName(sc) {
       if (sc.kind === 'juz') return 'الجزء ' + ar(sc.j);
       if (sc.kind === 'surah') return 'سورة ' + Q.name(sc.s);
+      if (sc.kind === 'page') return 'صفحة ' + ar(sc.p);
+      if (sc.kind === 'range') {
+        return sc.from === sc.to ? 'صفحة ' + ar(sc.from)
+          : 'الصفحات ' + ar(sc.from) + ' – ' + ar(sc.to);
+      }
       return hifzPages().known ? 'كلُّ محفوظي' : 'المصحفُ كلُّه';
     }
 
@@ -19711,6 +20404,19 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
       /* الاقتراحُ أوّلًا: أكثرُ الناسِ لا يَختار، ومن اختار وجد
          الاختيارَ تحتَه كاملًا. */
       var sg = suggest();
+      /* ══ زرّانِ للبدءِ بنتيجتَين مختلفتَين ══════════════════════
+         اللوحُ يَقول «اقتراحُنا: الجزء ١» وتحتَه مباشرةً النطاقُ
+         مُختارًا فيه «المصحفُ كلُّه». فمَن قرأ الاقتراحَ ولمس الزرَّ
+         الثانيَ امتُحن في ما لم يَحفظ، وهو يَظنّ أنّه بدأ بما
+         نُصح به. فيَصير النطاقُ ابتداءً هو نطاقَ الاقتراح، فلا
+         يَفترق الزرّان إلّا إن بدّل الطالبُ بيدِه. */
+      if (!PICK._set) {
+        PICK._set = 1;
+        PICK.kind = sg.scope.kind;
+        if (sg.scope.j) PICK.j = sg.scope.j;
+        if (sg.scope.s) PICK.s = sg.scope.s;
+        PICK.n = sg.n;
+      }
       var card = App.el('article', 'ex-sug');
       var st = App.el('b', 'ex-sug-t');
       st.textContent = 'اقتراحُنا';
@@ -19786,7 +20492,7 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
       /* طولُ المقطعِ ممّا طلبه صاحبُ التطبيقِ نصًّا: «كل سؤال يأتيه
          مقطع أو مقطعين، هو يحدد أو نحن نقترح». والاقتراحُ يُقاس
          بطولِ الآية: الآيتان القصيرتان مقطعٌ واحدٌ في الطول. */
-      body.appendChild(group('المقطعُ في أسئلةِ السرد', chips([
+      body.appendChild(group('طولُ المقطع في السؤال', chips([
         { v: 0, t: 'نقترح' }, { v: 1, t: 'آيةٌ واحدة' }, { v: 2, t: 'آيتان' }
       ], PICK.segs, function (v) { PICK.segs = v; paintSet(); })));
 
@@ -19873,7 +20579,11 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
          وهو عيبٌ لا يَظهر إلّا بالنظرِ إلى شاشةٍ بعينِها. */
       /* ولا يُعاد الجزءُ مرّتَين حين يكون هو النطاقَ نفسَه: كان
          يُقرأ «الجزء ٢٨، الجزء ٢٨». */
-      t2.textContent = (HIDE_JUZ[q.type] || ses.pool.scope.kind === 'juz')
+      /* ونطاقُ الصفحةِ والمدى يُغني عن ذكرِ الجزء: مَن اختار
+         صفحةً بعينِها يَعرف أين هي. */
+      var SC = ses.pool.scope.kind;
+      t2.textContent = (HIDE_JUZ[q.type] || SC === 'juz'
+                        || SC === 'page' || SC === 'range')
         ? scopeName(ses.pool.scope)
         : App.join(scopeName(ses.pool.scope), 'الجزء ' + ar(q.juz));
       tt.appendChild(t2);
@@ -20206,7 +20916,7 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
         wc.appendChild(App.el('h2', 'h2', 'أضعفُ أجزائك'));
         var row = App.el('div', 'ex-weak');
         weak.slice(0, 6).forEach(function (w) {
-          var j = w.j || w;
+          var j = w.juz || w.j || w;
           var bt = App.el('button', 'chip');
           bt.type = 'button';
           bt.textContent = 'الجزء ' + ar(j);
@@ -20968,8 +21678,8 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     }
 
     var acts = App.el('div', 'circ-acts');
-    /* الوعدُ في اسم الزرّ: من لا حلقةَ له يُنشئ ويَدعو في خطوةٍ واحدة */
-    acts.appendChild(btn(list.length ? 'أنشئ حلقة' : 'أنشئ حلقةً وادعُ ' + wMateAcc(),
+    /* اسمٌ قصيرٌ يَسَعه الزرُّ ولو كُبّر الخطّ؛ والدعوةُ مشروحةٌ تحتَه */
+    acts.appendChild(btn('أنشئ حلقة',
       'btn-pri', 'add', openCreate));
     acts.appendChild(btn('انضمّ بحلقة', 'btn-ghost', 'plus-user', openJoin));
     panel.appendChild(acts);
@@ -21303,6 +22013,29 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
 (function (App) {
   'use strict';
 
+  /* تمييزُ العدد: جمعٌ مجرورٌ من ٣ إلى ١٠، ومفردٌ منصوبٌ فوقَها،
+     ومفردٌ مجرورٌ للمئةِ والألف. والصفرُ والواحدُ والاثنانِ تُقرأ
+     بلفظِها فوقَ الرقمِ فيُجزئ فيها الجمعُ المجرور. */
+  function cnt(n, few, many, huge) {
+    n = Math.abs(+n || 0);
+    var r = n % 100;
+    if (r >= 3 && r <= 10) return few;        /* ثلاثةُ أيّامِ مواظبة */
+    if (r >= 11 && r <= 99) return many;      /* أحدَ عشرَ يومَ مواظبة */
+    if (n >= 100) return huge || many;        /* مئةُ يومِ مواظبة */
+    return many;                              /* ٠ و١ و٢: المفردُ يَقرأ */
+  }
+
+  /* المواضعُ التي زَلَّ فيها ولم تُكفِّرها إصابة */
+  function slipSpots() {
+    var bag = App.state.slips || {}, n = 0, k;
+    for (k in bag) {
+      if (!bag.hasOwnProperty(k) || k.indexOf(':') < 0) continue;
+      if (bag[k] && +bag[k].n > 0) n++;
+    }
+    return n;
+  }
+
+
   var P = App.Plans, Q = App.Quran, ar = App.ar, el = App.el;
 
   var CSS = [
@@ -21337,6 +22070,7 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     '.pr-hb .h3{margin:0 0 4px}',
     '.pr-bar{height:9px;border-radius:var(--r-pill);background:var(--hair-2);'
       + 'overflow:hidden;margin:10px 0 8px}',
+    '.pr-wide{color:var(--ink-faint);margin-block-start:6px}',
     '.pr-bar i{display:block;height:100%;border-radius:var(--r-pill);background:var(--gold)}',
 
     /* ٣ · صفُّ النوع: لونُه ومقدارُه وشريطُه — عمودُ اللوحة */
@@ -21349,7 +22083,10 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
        صارت تُعرَض دائمًا بأصفارها، فطالت على هاتفٍ قصيرٍ أو داخلَ
        متصفّحِ تطبيقٍ تَأكل أشرطتُه مئةً وخمسين. فتُضَمّ الحشواتُ
        والفجواتُ وتَصغُر نقاطُ الشهر — ولا يَسقط شيءٌ من اللوحة. */
-    '@media (max-height:800px){',
+    /* كان الحدُّ ثمانَمئة، فهاتفٌ طولُه ثمانُمئةٍ وأربعةٌ وأربعون
+       يَقع فوقَه فيَبقى على السَّعةِ القديمة، ولوحُه يَنزل. وأكثرُ
+       الهواتفِ دون التسعِمئة، فهذا هو الحدُّ الصادق. */
+    '@media (max-height:900px){',
     '  .pr.stack-lg{gap:12px}',
     '  .pr .card{padding-block:12px}',
     '  .pr .pr-tile{padding:9px 5px 8px}',
@@ -21361,6 +22098,25 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     '  .pr .pr-k{padding-block:6px}',
     '  .pr .pr-k-em{width:34px;height:34px}',
     '  .pr .sec{gap:10px}',
+    '}',
+    /* ══ ولوحٌ أقصرُ من ذلك ══
+       «أريد التنقّلَ في شاشةٍ واحدة: لا نزولَ ولا صعود.» واللوحُ
+       على هاتفٍ طولُه ستُّمئةٍ وأربعون — تَأكل أشرطتُه وترويستُه
+       ثلاثَمئةٍ وثلاثين — يَبقى له ثلاثُمئةٍ وسبعة. فتُضَمّ ضمًّا
+       ثانيًا: الحشوُ والفجوةُ وطولُ الأعمدةِ وثخنُ الأشرطة. ولا
+       يَسقط من اللوحةِ خبرٌ واحد. */
+    '@media (max-height:700px){',
+    '  .pr.stack-lg{gap:9px}',
+    '  .pr .card{padding-block:9px}',
+    '  .pr .card > .h3{margin-block-end:2px}',
+    '  .pr .pr-k{padding-block:3px;gap:9px}',
+    '  .pr .pr-k-em{width:30px;height:30px}',
+    '  .pr .pr-k-em svg{width:17px;height:17px}',
+    '  .pr .pr-k-bar{height:4px;margin-top:5px}',
+    '  .pr .pr-k-s{margin-top:2px}',
+    '  .pr .pr-chart{height:84px}',
+    '  .pr .pr-dots{margin-top:6px;gap:3px}',
+    '  .pr .pr-tile{padding:7px 5px 6px}',
     '}',
     '.pr-k-em{flex:none;display:grid;place-items:center;width:40px;height:40px;',
     '  border-radius:var(--r-sm);background:var(--kind-dim);color:var(--kind)}',
@@ -21383,7 +22139,12 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     '  background:var(--hair-2);border-radius:var(--r-sm);overflow:hidden}',
     '.pr-cb i{display:block;width:100%;background:var(--accent);border-radius:var(--r-sm)}',
     '.pr-col.pr-top .pr-cb i{background:var(--gold)}',
-    '.pr-cl{flex:none;font-size:10px;font-weight:600;color:var(--ink-mut)}',
+    '.pr-cl{flex:none;font-size:10px;font-weight:600;color:var(--ink-mut);'
+      + 'min-height:1.4em;white-space:nowrap}',
+    '.pr-cl-now{color:var(--gold);font-weight:700}',
+    /* صفُّ الأفعال: زرّانِ متساويانِ في سطرٍ واحد */
+    '.pr-acts{display:flex;gap:10px}',
+    '.pr-acts > .btn{flex:1 1 0;min-width:0;padding-inline:12px}',
 
     /* ٥ · بطاقتان جنبًا إلى جنب */
     '.pr-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}',
@@ -21393,6 +22154,8 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
       + 'box-shadow:inset 0 0 0 1px var(--hair)}',
     '.pr-dots i.on{background:var(--accent);box-shadow:none}',
     '.pr-dots i.hi{background:var(--gold);box-shadow:none}',
+    /* ومربّعُ اليومِ يُعرَف بحدِّه لا بلونِه: اللونُ للعمل */
+    '.pr-dots i.now{box-shadow:0 0 0 2px var(--gold)}',
     '.pr-warn-n{display:block;margin-top:9px;font-size:15px;font-weight:700;color:var(--ink)}',
     '.pr-warn-s{display:block;margin-top:4px;font-size:12.5px;color:var(--ink-mut);line-height:1.6}',
 
@@ -21425,9 +22188,31 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     var out = {};
     (App.state.plans || []).forEach(function (p) {
       var k = P.KINDS[p.kind] ? p.kind : 'hifz';
-      var g = out[k] || (out[k] = { kind: k, done: 0, total: 0, n: 0, today: 0 });
+      var g = out[k] || (out[k] = { kind: k, done: 0, total: 0, n: 0,
+                                    today: 0, cyc: false, lo: 0, hi: 0 });
       g.done += (p.done || 0);
-      g.total += P.total(p);
+      /* التابعُ مداه ما حَفِظه قائدُه لا المصحفُ كلُّه. وكان يُحسَب
+         ‎total‎ فيُقال لطالبِ جزءِ عمّ: «مراجعة ٠ من ٦٠٤ صفحة» —
+         وهو لا يَنوي ستَّمئةٍ ولا كُلِّف بها. فإن لم يَبلغ قائدُه
+         شيئًا بعدُ فلا مدى، والصفُّ يقول «لم يبدأ بعد». */
+      if (p.follows) {
+        /* ══ التابعُ لا نسبةَ له ══════════════════════════════════
+           المراجعةُ والتثبيتُ عملٌ يَدور ولا يَنتهي: ‎done‎ عددٌ
+           تراكميٌّ أبديّ، ومداهما اليومَ ما حَفِظه قائدُهما. فقسمةُ
+           الأوّلِ على الثاني لا تَعني شيئًا — وقد أعطت فعلًا
+           «مراجعة ٦١٥٪» و«تثبيت ١١٤٣٪» بشريطٍ ممتلئٍ أخضر، ثمّ
+           «تثبيت ١٠٠٪» وهو أخطرُها: يَقرؤها الطالبُ فيَحسب أنّه
+           فرغ من التثبيت، ولا فراغَ منه ما دام حافظًا.
+           فلا نسبةَ ولا كسر: تُقال حالُه — أين يَدور الآن. */
+        var bd = P.bounds(p);
+        g.cyc = true;
+        if (bd) {
+          if (!g.lo || bd.lo < g.lo) g.lo = bd.lo;
+          if (!g.hi || bd.hi > g.hi) g.hi = bd.hi;
+        }
+      } else {
+        g.total += P.total(p);
+      }
       g.today += (p.log && p.log[App.dateKey()]) || 0;
       g.n++;
     });
@@ -21440,13 +22225,20 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     var worst = null;
     (App.state.plans || []).forEach(function (p) {
       if (!p.days || !p.days.length || !p.rate) return;
+      /* التابعُ لا يُحاسَب بوتيرةٍ ثابتة: مداه يَتبع ما حَفِظه قائدُه،
+         فأوّلَ أيّامِه لا مدى له أصلًا. فكان يُراكم دَينًا على عملٍ
+         لم يَكن مُتاحًا له، فيُقال للطالبِ «تأخّرت» وهو لم يَتأخّر. */
+      if (p.follows) return;
       var st = p.startedAt && /^\d{4}-\d{2}-\d{2}$/.test(p.startedAt)
         ? p.startedAt.split('-') : null;
       if (!st) return;
       var d = new Date(+st[0], +st[1] - 1, +st[2], 12);
       var today = new Date(); today.setHours(12, 0, 0, 0);
+      /* ولا يُحسَب يومُ اليومِ دَينًا: لم يَنقضِ بعد. وكان يُحسَب،
+         فمَن رتّب وِردَه قبل دقيقةٍ في يومِ عملٍ قيل له في الحال
+         «تأخّرتَ جلسةً واحدة» — وهو عينُ ما أصلحناه في المرشد. */
       var due = 0, guard = 0;
-      while (d <= today && guard++ < 3000) {
+      while (d < today && guard++ < 3000) {
         if (p.days.indexOf(d.getDay()) >= 0) due += p.rate;
         d.setDate(d.getDate() + 1);
       }
@@ -21496,8 +22288,28 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
   }
 
   /* ── البؤرة: حلقةٌ لِما بلغَه من المصحف ──────────────────────── */
+  /* ما الْتَزَمه الطالبُ من المصحف: مجموعُ مَدى مناهجِ الحفظ.
+     فمَن منهجُه جزءُ عمّ مَداه ثلاثٌ وعشرون، لا ستُّمئةٍ وأربع. */
+  function pledged() {
+    var n = 0;
+    (App.state.plans || []).forEach(function (p) {
+      if (p.follows || p.bar) return;
+      if (p.kind !== 'hifz') return;
+      n += P.total(p);
+    });
+    return n;
+  }
+
   function hero(covered) {
-    var pct = Math.round(covered / Q.PAGES * 100);
+    /* ══ يُقاس بما الْتَزَم لا بما لم يَلتزم ══════════════════════
+       كانت الحلقةُ تقول «٧ من ٦٠٤ صفحة» وشريطُها شِبهُ فارغ،
+       ومنهجُ الطالبِ جزءُ عمّ: سبعٌ من ثلاثٍ وعشرين، أي ثُلثُه.
+       فتُقاس همّتُه بمقياسٍ لم يَلتزمه، فيَرى نفسَه عند واحدٍ في
+       المئةِ وهو عند الثلاثِ والثلاثين — وهذا أوّلُ ما يَكسِر
+       المبتدئ. فالحلقةُ لمنهجِه، والمصحفُ كلُّه سطرٌ تحتَها. */
+    var vow = pledged();
+    var scope = (vow && vow < Q.PAGES) ? vow : Q.PAGES;
+    var pct = Math.round(Math.min(covered, scope) / scope * 100);
     var box = el('div', 'pr-hero');
 
     var R = 48, C = 2 * Math.PI * R;
@@ -21516,15 +22328,51 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     ring.setAttribute('aria-label', App.Words.reachedAria(pct));
 
     var b = el('div', 'pr-hb');
-    var t = el('h3', 'h3'); t.textContent = App.Words.reachedTitle();
+    var t = el('h3', 'h3');
+    /* والعنوانُ يَتبع المقياس: «من المصحف» إذا كان المقياسَ المصحفُ
+       كلُّه، وإلّا فباسمِ ما الْتَزَمه. */
+    var vowName = '';
+    var vg = (App.Words && App.Words.vg) ? App.Words.vg
+      : function (a) { return a; };
+    if (scope !== Q.PAGES) {
+      var leadP = null;
+      (App.state.plans || []).forEach(function (pl) {
+        if (!pl.follows && !pl.bar && pl.kind === 'hifz' && !leadP) leadP = pl;
+      });
+      if (leadP) {
+        /* واسمُ المَدى يُقال بما يَعرفه الطالبُ لا بأرقامِ الصفحات:
+           «الجزء ٣٠» لا «الصفحات ٥٨٢–٦٠٤». فإن لم يَنطبقْ على
+           جزءٍ ولا سورةٍ قيل «مَداك». */
+        try {
+          var jf = Q.juzOf(leadP.from), jt = Q.juzOf(leadP.to);
+          if (jf === jt && Q.juzStart(jf) === leadP.from
+              && Q.juzEnd(jf) === leadP.to) {
+            vowName = 'الجزء ' + ar(jf);
+          } else if (leadP.scope === 'surah') {
+            vowName = P.titleFor(leadP);
+          } else {
+            vowName = vg('مَداك', 'مَداكِ');
+          }
+        } catch (e) { vowName = 'مَداك'; }
+      }
+    }
+    t.textContent = vowName ? 'ما بلغتَه من ' + vowName
+                            : App.Words.reachedTitle();
     var s = el('p', 'small');
-    s.textContent = ar(covered) + ' من ' + ar(Q.PAGES) + ' صفحة';
+    s.textContent = ar(Math.min(covered, scope)) + ' من ' + ar(scope) + ' صفحة';
     var bar = el('div', 'pr-bar');
     var fil = el('i'); fil.style.width = Math.max(pct, covered > 0 ? 2 : 0) + '%';
     bar.appendChild(fil);
     var note = el('p', 'small');
     note.textContent = App.Words.ringNote(covered);
-    b.appendChild(t); b.appendChild(s); b.appendChild(bar); b.appendChild(note);
+    b.appendChild(t); b.appendChild(s); b.appendChild(bar);
+    if (scope !== Q.PAGES) {
+      var wide = el('p', 'small pr-wide');
+      wide.textContent = 'ومن المصحفِ كلِّه: ' + ar(covered) + ' من '
+        + ar(Q.PAGES) + ' صفحة';
+      b.appendChild(wide);
+    }
+    b.appendChild(note);
 
     box.appendChild(ring); box.appendChild(b);
     return box;
@@ -21536,34 +22384,57 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
        فيَرى من لم يَبدأ لوحًا فارغًا لا يُعلّمه أنّ ثَمَّ حفظًا ومراجعةً
        وتلاوةً وتثبيتًا. فتُرسَم الأربعةُ دائمًا، وما لم يُبدأ يَقف على
        صفرِه ويقول «لم يبدأ بعد» — صفٌّ ينتظر لا بياضٌ يَسكت. */
-    var g = byKind(), box = el('div'), any = true;
+    /* وصفٌّ رماديٌّ لنوعٍ لم يَلتزمه الطالبُ ليس تعريفًا به، إنّما
+       هو قولٌ له: ثَمّ شيءٌ تُقصِّر فيه. ومَوضعُ التعريفِ بالأنواعِ
+       بانِي المنهجِ لا لوحُ التقدّم. فلا يُرسَم إلّا ما له منهج. */
+    var g = byKind(), box = el('div'), any = false;
     ['hifz', 'review', 'tilawa', 'tathbit'].forEach(function (k) {
-      var d = g[k] || { done: 0, total: 0, n: 0, today: 0 };
+      var d = g[k];
+      if (!d || !d.n) return;
+      any = true;
       var K = P.KINDS[k];
       var pct = d.total ? Math.round(d.done / d.total * 100) : 0;
+      if (pct > 100) pct = 100;
       var row = el('div', 'pr-k ' + K.cls);
       row.appendChild(el('span', 'pr-k-em', App.icon(K.icon, 20)));
 
       var b = el('div', 'pr-k-b');
       var top = el('div', 'pr-k-t');
       var nm = el('span', 'pr-k-n'); nm.textContent = K.t;
-      var pc = el('span', 'pr-k-p'); pc.textContent = ar(pct) + '٪';
+      var pc = el('span', 'pr-k-p');
+      pc.textContent = d.cyc ? (d.lo ? 'يَدور' : '') : ar(pct) + '٪';
       top.appendChild(nm); top.appendChild(pc);
       var sub = el('span', 'pr-k-s');
-      sub.textContent = d.n
-        ? App.join(
-            ar(d.done) + ' من ' + ar(d.total) + ' صفحة',
-            d.n > 1 ? ar(d.n) + ' مناهج' : 'منهجٌ واحد',
-            d.today ? 'اليومَ ' + pages(d.today) : null)
-        : 'لم يبدأ بعد';
-      if (!d.n) row.classList.add('pr-k-off');
-      var bar = el('div', 'pr-k-bar');
-      var fil = el('i'); fil.style.width = Math.max(pct, d.done > 0 ? 2 : 0) + '%';
-      bar.appendChild(fil);
-      b.appendChild(top); b.appendChild(sub); b.appendChild(bar);
+      /* عددُ الخُطَطِ رقمٌ داخليّ: الصفُّ يَقول أين الطالبُ من النوع،
+         وكم خُطّةً وراءَه لا يَعنيه ولا يُغيّر عملَه. */
+      if (d.cyc) {
+        sub.textContent = d.lo
+          ? App.join('على الصفحات ' + ar(d.lo) + ' – ' + ar(d.hi),
+                     d.today ? 'اليومَ ' + pages(d.today) : null)
+          : 'يَبدأ حين يَكون عندك ما يُراجَع';
+      } else {
+        sub.textContent = (d.n && d.total)
+          ? App.join(
+              ar(d.done) + ' من ' + ar(d.total) + ' صفحة',
+              d.today ? 'اليومَ ' + pages(d.today) : null)
+          : 'لم يبدأ بعد';
+      }
+      if (!d.n || (!d.total && !(d.cyc && d.lo))) row.classList.add('pr-k-off');
+      b.appendChild(top); b.appendChild(sub);
+      /* ولا شريطَ امتلاءٍ لما لا يَمتلئ: الدائرُ يَدور */
+      if (!d.cyc) {
+        var bar = el('div', 'pr-k-bar');
+        var fil = el('i');
+        fil.style.width = Math.max(pct, d.done > 0 ? 2 : 0) + '%';
+        bar.appendChild(fil);
+        b.appendChild(bar);
+      }
       row.appendChild(b);
-      row.setAttribute('aria-label', App.join(K.t, ar(pct) + '٪',
-        ar(d.done) + ' من ' + ar(d.total) + ' صفحة'));
+      row.setAttribute('aria-label', d.cyc
+        ? App.join(K.t, d.lo ? 'يَدور على الصفحات ' + ar(d.lo) + ' إلى ' + ar(d.hi)
+                             : 'لم يَبدأ بعد')
+        : App.join(K.t, ar(pct) + '٪',
+            ar(d.done) + ' من ' + ar(d.total) + ' صفحة'));
       box.appendChild(row);
     });
     return any ? box : null;
@@ -21585,14 +22456,20 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     var tot = days.reduce(function (a, x) { return a + x.n; }, 0);
     wrap.setAttribute('aria-label',
       'نموُّك في أربعةَ عشرَ يومًا: ' + ar(tot) + ' صفحة');
-    days.forEach(function (x) {
+    days.forEach(function (x, i) {
       var col = el('div', 'pr-col' + (x.n === max && x.n > 0 ? ' pr-top' : ''));
       var bar = el('div', 'pr-cb');
       var f = el('i');
       f.style.height = Math.max(Math.round(x.n / max * 100), x.n > 0 ? 8 : 0) + '%';
       bar.appendChild(f);
+      /* كانت أربعةَ عشرَ حرفًا متلاصقة: «ح خ ج ر ث ن س» مرّتَين —
+         والحاءُ والخاءُ والجيمُ تَتشابه في حجمٍ كهذا، فلا تُقرأ ولا
+         تُعين. فبَقي منها ما يَضبط الإيقاعَ وحدَه: رأسُ الأسبوع،
+         واليومُ باسمه. */
       var lb = el('span', 'pr-cl');
-      lb.textContent = App.DAY_LETTER[x.dow];
+      lb.textContent = (i === N - 1) ? 'اليوم'
+        : (x.dow === 0 ? App.DAY_LETTER[x.dow] : '');
+      if (i === N - 1) lb.classList.add('pr-cl-now');
       lb.setAttribute('aria-hidden', 'true');
       bar.title = App.hijri(x.t) + ' — ' + ar(x.n) + ' صفحة';
       col.appendChild(bar); col.appendChild(lb);
@@ -21612,9 +22489,10 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     }
     var max = Math.max.apply(null, vals.concat([1]));
     var on = 0;
-    vals.forEach(function (v) {
+    vals.forEach(function (v, i) {
       if (v > 0) on++;
-      box.appendChild(el('i', v === 0 ? '' : (v >= max ? 'hi' : 'on')));
+      box.appendChild(el('i', (v === 0 ? '' : (v >= max ? 'hi' : 'on'))
+        + (i === N - 1 ? ' now' : '')));
     });
     box.setAttribute('role', 'img');
     box.setAttribute('aria-label', App.Words.dotsAria(on));
@@ -21662,6 +22540,13 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
        فصارت ثلاثةَ ألسنةٍ لكلٍّ منها سؤالٌ تُجيبه وحدَها:
          أين أنا الآن؟ · أين أنا من كلِّ نوع؟ · كيف أنمو؟
        ولسانٌ يُلمَس لا يُسحَب: لا انتقالَ باليمينِ والشمال. */
+    /* الجوّالُ شاشةٌ واحدةٌ لا طومار: «لا أريد نزولًا إلى الأسفلِ
+       ولا صعودًا ولا انحرافًا يمينًا ولا شمالًا». فالقسمةُ ليست
+       زينةً بل شرط: كلُّ لسانٍ يَسَعه اللوحُ بلا تمرير، وما لا
+       يَسَعه يَنزل إلى لسانٍ آخر لا إلى أسفلِ اللوح.
+
+       فأربعةُ ألسنةٍ لأربعةِ أسئلة:
+         أين أنا الآن؟ · من كلِّ نوع؟ · كيف واظبتُ؟ · كم أُتقِن؟ */
     var PANE = { now: el('div', 'stack-lg'),
                  kinds: el('div', 'stack-lg'),
                  grow: el('div', 'stack-lg') };
@@ -21688,38 +22573,34 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
        فعادت الأدواتُ كما كانت، وبَقي من المراجعةِ ما كان ناقصًا
        حقًّا: سطرٌ يَقول ما الذي يَملؤها، وزرٌّ يَمضي إلى العمل. فلا
        تُحجَب اللوحةُ ولا يُترَك القارئُ بلا دَلالة. */
-    var bare = !total && !todayN;   /* لم يُسجَّل شيءٌ بعد */
-    if (bare) {
-      var inv = el('section', 'sec pr-invite');
-      var ih = el('h2', 'pr-inv-h');
-      ih.textContent = 'هذه لوحتُك، وهي تَنتظر';
-      inv.appendChild(ih);
-      var ip = el('p', 'pr-inv-p');
-      ip.textContent = plans.length
-        ? 'ما تَراه تحتَها يَمتلئ بأوّلِ وِردٍ تُتمّه: ما بلغتَه من '
-          + 'المصحف، وأيّامُ مواظبتك، ومواضعُ زللك.'
-        : 'ابنِ منهجًا، ثمّ أتمِمْ وِردَ يومٍ واحد — تَبدأ بالامتلاء '
-          + 'من يومها.';
-      inv.appendChild(ip);
-      /* زرٌّ هادئ: اللوحةُ هي المقصودةُ بالنظر، والدَّلالةُ خادمةٌ
-         لها. ولو كان عريضًا أخضرَ لَسرق البصرَ ممّا جاء يُقدّمه. */
-      var ib = el('button', 'btn btn-ghost pr-inv-b');
-      ib.type = 'button';
-      ib.textContent = plans.length ? 'افتح وِردَ اليوم' : 'ابنِ منهجك';
-      ib.onclick = function () {
-        if (plans.length) App.go('home');
-        else App.go('builder');
-      };
-      inv.appendChild(ib);
-      PANE.now.appendChild(inv);
-    }
+    /* كانت هنا بطاقةُ «هذه لوحتُك، وهي تَنتظر». وهي تَأكل مئةً
+       وأربعةً وأربعين بكسلًا من لوحٍ سَعتُه ثلاثُمئةٍ وسبعة، وتقول
+       ما تَقوله الحلقةُ تحتَها بنصِّها: «سجِّل وردَك أوّلَ مرّةٍ
+       فتبدأ هذه الحلقةُ بالامتلاء». وشاشةُ اليومِ صارت تُنادي
+       بالعمل نداءً صريحًا، فلا يُعوز الطالبَ دالٌّ ثانٍ هنا. */
 
     var s1 = el('section', 'sec');
     var tiles = el('div', 'pr-tiles');
-    tiles.appendChild(tile('calendar', ar(P.streak()), 'يومَ مواظبة'));
-    tiles.appendChild(tile('check', ar(todayN), 'صفحةَ اليوم'));
-    tiles.appendChild(tile('chart', ar(total), 'صفحةً سُجّلت'));
-    tiles.appendChild(tile('book', ar(plans.length), 'منهجًا'));
+    /* ══ تمييزُ العدد ═══════════════════════════════════════════
+       كان يُكتَب «٣ يومَ مواظبة» و«٣ صفحةَ اليوم»، والعربُ لا تَقول
+       ذلك: من ثلاثةٍ إلى عشرةٍ جمعٌ مجرور («ثلاثةُ أيّام»)، ومن
+       أحدَ عشرَ إلى تسعةٍ وتسعين مفردٌ منصوب («أحدَ عشرَ يومًا»).
+       والرقمُ هنا معزولٌ فوقَ لفظِه، فالتمييزُ هو ما يُكتَب تحتَه:
+       «أيّامِ مواظبة» لما دون العشرةِ، و«يومَ مواظبة» لما جاوزها.
+       وتطبيقُ قرآنٍ لا يُغتفَر فيه هذا. */
+    tiles.appendChild(tile('calendar', ar(P.streak()),
+      cnt(P.streak(), 'أيّامِ مواظبة', 'يومَ مواظبة', 'يومِ مواظبة')));
+    tiles.appendChild(tile('check', ar(todayN),
+      cnt(todayN, 'صفحاتِ اليوم', 'صفحةَ اليوم', 'صفحةِ اليوم')));
+    tiles.appendChild(tile('chart', ar(total),
+      cnt(total, 'صفحاتٍ سُجّلت', 'صفحةً سُجّلت', 'صفحةٍ سُجّلت')));
+    /* كان هنا عددُ المناهج، وهو عددٌ داخليٌّ لا يَعني الطالب:
+       مَن أجاب ثلاثةَ أسئلةٍ في البداية بُنيت له ثلاثُ خُطَطٍ —
+       حفظٌ وتثبيتٌ ومراجعة — فيَقرأ «٣ منهجًا» ويَحسب أنّ عليه
+       ثلاثةَ مشاريع، ونحن أخبرناه أنّه وِردٌ واحد. فبُدِّل بما
+       يَعنيه ويَملك تغييرَه: مواضعُ زلله. */
+    tiles.appendChild(tile('book', ar(slipSpots()),
+      cnt(slipSpots(), 'مواضعِ زلل', 'موضعَ زلل', 'موضعِ زلل')));
     s1.appendChild(tiles);
     PANE.now.appendChild(s1);
 
@@ -21731,25 +22612,22 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     PANE.now.appendChild(s2);
 
     /* ٣ · الأنواع — عمودُ اللوحة */
+    /* ترويسةُ القسمِ صارت سطرًا داخلَ البطاقة: اللسانُ يَحمل
+       الاسمَ فوقَها، فترويسةٌ مستقلّةٌ تُعيده وتَأكل خمسين بكسلًا. */
     var rows = kindRows();
     if (rows) {
-      var s3 = sec('أين أنا من كلِّ نوع', 'target');
       var c3 = el('article', 'card');
+      c3.appendChild(el('div', 'h3', 'أين أنا من كلِّ نوع'));
       c3.appendChild(rows);
-      s3.appendChild(c3);
-      PANE.kinds.appendChild(s3);
+      PANE.kinds.appendChild(c3);
     }
 
-    /* ٤ · النموّ */
-    var s4 = sec('نموُّك في آخر أربعةَ عشرَ يومًا', 'review');
-    var c4 = el('article', 'card');
-    c4.appendChild(chart(logs));
-    var f4 = el('p', 'small');
-    f4.style.marginBlockStart = '12px';
-    f4.textContent = App.Words.chartNote(total);
-    c4.appendChild(f4);
-    s4.appendChild(c4);
-    PANE.grow.appendChild(s4);
+    /* ══ لوحُ الأعمدةِ حُذف ═══════════════════════════════════════
+       «نموُّك في آخر أربعةَ عشرَ يومًا» أعمدةٌ متساويةُ الطولِ كلُّها
+       لأنّ الوِردَ صفحةٌ في اليوم، فلا تَزيد على قولِ «أنجزتُ / لم
+       أُنجز» — وتحتَها شبكةُ الثمانيةِ والعشرين تقول ذلك بعينِه في
+       مساحةٍ أصغر. وعناوينُ أعمدتِها حرفٌ مبتورٌ لا يُقرأ.
+       فلوحٌ واحدٌ يَكفي، وهو الشبكة. */
 
     /* ٥ · بطاقتان — تُفرَّقان على لسانَيهما
        كانتا صفًّا واحدًا لأنّ الصفحةَ كانت واحدة. والآنَ لكلٍّ سؤالُها:
@@ -21764,53 +22642,55 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     cA.appendChild(el('div', 'h3', 'نشاطُك ٢٨ يومًا'));
     cA.appendChild(el('div', 'small', App.Words.dotsNote(dd.on)));
     cA.appendChild(dd.node);
-    PANE.now.appendChild(cA);
+    var fA = el('p', 'small');
+    fA.style.marginBlockStart = '12px';
+    fA.textContent = App.Words.chartNote(total);
+    cA.appendChild(fA);
+    PANE.grow.appendChild(cA);
 
+    /* وبطاقةُ الطمأنينةِ حُذفت: «كلُّ شيءٍ على وتيرته» خبرٌ لا
+       يَدعو إلى عمل، وغيابُ النذيرِ هو الطمأنينةُ بعينها — وهي
+       تَشغل من اللوحِ ما يَسَع صفَّ نوعٍ كامل. */
     var care = needsCare();
-    var cB = el('article', 'card');
-    cB.appendChild(el('div', 'h3', 'يحتاج انتباهًا'));
     if (care) {
+      var cB = el('article', 'card');
       var K = P.KINDS[care.plan.kind] || P.KINDS.hifz;
+      cB.appendChild(el('div', 'h3', 'يحتاج انتباهًا'));
       cB.classList.add(K.cls);
-      var nm = el('span', 'pr-warn-n');
-      nm.textContent = P.titleFor ? P.titleFor(care.plan) : (care.plan.title || K.t);
+      var nm2 = el('span', 'pr-warn-n');
+      nm2.textContent = P.titleFor ? P.titleFor(care.plan)
+        : (care.plan.title || K.t);
       var ws = el('span', 'pr-warn-s');
-      /* الرقمُ المجرّدُ يَجلد ولا يُرشد: «تأخّرتَ ٤٢٨ صفحة» تقول للطالب
-         إنّه فشل، وإنّما الخللُ في وتيرةٍ رسمها أوسعَ من طاقته. فيُقاس
-         الدَّينُ بأيّام عملِه لا بعدد الصفحات، ويُقال له ما يفعل. */
       var rate = care.plan.rate || 1;
       var late = Math.round(care.debt / rate);
       ws.textContent = App.Words.behind(late, sessions(late));
-      cB.appendChild(nm); cB.appendChild(ws);
+      cB.appendChild(nm2); cB.appendChild(ws);
       cB.style.cursor = 'pointer';
       cB.onclick = function () { App.go('plan', { id: care.plan.id }); };
-    } else {
-      cB.appendChild(el('span', 'pr-warn-s',
-        plans.length ? App.Words.onPace() : 'لا منهجَ بعد.'));
+      PANE.kinds.appendChild(cB);
     }
-    /* «يحتاج انتباهًا» بطاقةٌ تُجيب عن تعثُّرٍ بعينِه. فإن لم يكن ثَمَّ
-       منهجٌ أصلًا فلا تعثُّرَ ولا جوابَ — وقد قالت الصفوفُ فوقَها «لم
-       يبدأ بعد» أربعَ مرّات، فبطاقةٌ خامسةٌ تقول «لا منهجَ بعد» تكرارٌ
-       يأكل من اللوحة ولا يُضيف. */
-    if (care || plans.length) PANE.kinds.appendChild(cB);
 
     /* ٦ · البابُ إلى خريطة المصحف */
-    var go2 = el('button', 'btn btn-pri btn-block');
+    /* زرّانِ في صفٍّ واحد: صفّانِ يَأكلان مئةً وعشرين بكسلًا
+       ولا يَزيدان القارئَ شيئًا. و«كاملةً» حَشوٌ يُطيل الاسم. */
+    var acts = el('div', 'pr-acts');
+    var go2 = el('button', 'btn btn-pri');
     go2.type = 'button';
-    go2.textContent = 'خريطةُ مصحفي كاملةً';
+    go2.textContent = 'خريطةُ مصحفي';
     go2.onclick = function () { App.go('mushaf'); };
-    PANE.grow.appendChild(go2);
+    acts.appendChild(go2);
+    PANE.now.appendChild(acts);
 
     /* ٧ · المشاركة، إن حُزمت وحدتُها */
     if (window.IrtaqiShare && typeof window.IrtaqiShare.open === 'function') {
-      var sh = el('button', 'btn btn-ghost btn-block', App.icon('share', 19));
+      var sh = el('button', 'btn btn-ghost', App.icon('share', 19));
       sh.type = 'button';
       sh.appendChild(document.createTextNode(App.Words.shareProgress()));
       sh.onclick = function () {
         try { window.IrtaqiShare.open('journey'); }
         catch (err) { App.toast(App.Words.shareFailed()); }
       };
-      PANE.grow.appendChild(sh);
+      acts.appendChild(sh);
     }
 
     LAST = { now: PANE.now, kinds: PANE.kinds, grow: PANE.grow };
@@ -21820,7 +22700,7 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
         render: function () { return PANE.now; } },
       { key: 'kinds', label: 'الأنواع', icon: 'target',
         render: function () { return PANE.kinds; } },
-      { key: 'grow',  label: 'نموّي',  icon: 'review',
+      { key: 'grow',  label: 'مواظبتي', icon: 'review',
         render: function () { return PANE.grow; } },
       /* الاختبارُ لسانٌ هنا لا بابٌ في الإعدادات: ثمرتُه قياسٌ —
          درجةٌ لكلِّ جزءٍ وأضعفُ ما عندك — وذاك بابُ «تقدُّمي» بعينه.
@@ -23295,6 +24175,2070 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
 
 /* نمطُ الشعارِ كلُّه في ‎.appmark‎ بـ‎20-shell‎ — موضعٌ واحدٌ
    لهيئتِه أينما وقع، فلا تُعاد هنا. */
+
+/* ══ 96-01-cycle.js ══ */
+/* ══ سطرُ الدورة — أن يُقال للطالبِ ما يَفعله المنهج ══════════════
+   في التطبيقِ الآخرِ سطرٌ واحدٌ تحتَ المراجعة:
+     «ما فيه خطأٌ أوّلًا، ثمّ ما طال عهدُك به، فتَمرّ على حفظك كلِّه
+      كلَّ ١٤ يومًا»
+   ثمّ: «راجعتَ ٠ من ٤١ صفحةً في هذه الدورة».
+
+   ونحن نَفعل هذا منذ ١٫٦٣: «البعيد» يَدور على المحفوظِ كلِّه بأجَلٍ
+   شهر، ومؤشّرُه ‎curP‎ يَمشي ويَلتفّ. لكنّنا **لا نَقوله**. فالطالبُ
+   يَرى صفًّا اسمُه «البعيد» ولا يَدري أنّ وراءه عقلًا يَحسب، ولا
+   أين هو من دورتِه.
+
+   فهذا نقصُ كلامٍ لا نقصُ كود. وهذه الوحدةُ لا تُغيّر حسابًا ولا
+   تَكتب في الحالة — تَقرأ وتَقول. */
+(function (App) {
+  'use strict';
+
+  var P = App.Plans, ar = App.ar;
+
+  /* أينَ نحن من الدورة؟ المؤشّرُ صفحةٌ بعينِها في مدًى معلوم،
+     فموضعُه منه هو ما قُطع، وطولُه هو المدى. */
+  function cycle(p) {
+    if (!p || !p.follows) return null;
+    var lead = P.byId(p.follows);
+    if (!lead) return null;
+    var got = lead.done || 0;
+    if (got < 1) return null;
+    var lastP = Math.min(lead.from + got - 1, lead.to);
+    var win = p.window || 7;
+    var lo = lead.from;
+    var hi = (got >= P.total(lead)) ? lastP : lastP - win;
+    if (hi < lo) return null;
+    var span = hi - lo + 1;
+    var cur = +p.curP;
+    if (!isFinite(cur) || cur < lo || cur > hi) cur = lo;
+    return { span: span, done: cur - lo, days: Math.max(1, p.cycle || 30) };
+  }
+
+  function pagesWord(n) {
+    return n === 1 ? 'صفحةٍ واحدة' : n === 2 ? 'صفحتَين'
+         : n <= 10 ? ar(n) + ' صفحات' : ar(n) + ' صفحة';
+  }
+  function daysWord(n) {
+    return n === 1 ? 'كلَّ يوم' : n === 2 ? 'كلَّ يومَين'
+         : n <= 10 ? 'كلَّ ' + ar(n) + ' أيّام' : 'كلَّ ' + ar(n) + ' يومًا';
+  }
+
+  function line(p) {
+    var c = cycle(p);
+    if (!c) return null;
+    var w = App.el('div', 'cy-rule');
+    var t = App.el('p', '');
+    t.style.margin = '0';
+    t.innerHTML = '';
+    t.appendChild(document.createTextNode('تَمرّ على محفوظك كلِّه '));
+    var b = App.el('b', '', daysWord(c.days));
+    t.appendChild(b);
+    t.appendChild(document.createTextNode('. مَضى من هذه الدورة '
+      + pagesWord(c.done) + ' من ' + pagesWord(c.span) + '.'));
+    w.appendChild(t);
+
+    var bar = App.el('span', 'cy-bar');
+    var fill = App.el('i');
+    fill.style.width = Math.round(c.done / c.span * 100) + '%';
+    bar.appendChild(fill);
+    bar.setAttribute('role', 'img');
+    bar.setAttribute('aria-label',
+      'مضى ' + ar(c.done) + ' من ' + ar(c.span) + ' في هذه الدورة');
+    w.appendChild(bar);
+    return w;
+  }
+
+  /* يُعلَّق على بطاقةِ وِردِ اليوم بعد رسمِها: الوحدةُ التي تَرسمها
+     لا تَعرف بهذه، فلا يُعدَّل فيها شيء. */
+  App.on_('home-drawn', function (d) {
+    if (!d || !d.card) return;
+    var far = (App.state.plans || []).filter(function (p) {
+      return p.follows && p.kind === 'review';
+    })[0];
+    var el = far && line(far);
+    if (el) d.card.appendChild(el);
+  });
+
+  App.Cycle = { of: cycle, line: line };
+
+}(window.App));
+
+/* ══ 96-02-slips.js ══ */
+/* ══ أخطائي — موضعُ الزللِ الواحد ═════════════════════════════════
+   كان الزللُ يُعرَض في موضعَين: قسمٌ في ذيلِ «سمِّع» بالصفحات، مقصوصٌ
+   عند ستٍّ، وشاشةٌ بالسورِ مع عددِ الزلّات. ورسمُ الشيءِ الواحدِ
+   مرّتَين بوحدتَين مختلفتَين أسوأُ من أن يُرسَم مرّة — فالقارئُ
+   يَحسبهما بابَين.
+
+   فصار بابًا واحدًا، ووحدتُه **الصفحة**: هي ما يُفتَح ويُسمَّع
+   ويُعلَّم في التطبيقِ كلِّه، والسورةُ قد تَمتدّ ثمانيًا وأربعين
+   صفحةً فلا يُعرَف منها موضعُ العمل. ولا قَصَّ عند ستّ.
+
+   والتطبيقُ يَحفظ الزللَ بالآيةِ وبالكلمةِ منذ زمن (‎state.slips‎)،
+   وبابُ تسميعِ المواضعِ الزَّلِقةِ وحدَها قائمٌ منذ البداية
+   (‎tasmee‎ بـ‎only:'slips'‎). فهذه الوحدةُ تَقرأ وتَعرض، ولا تَحسب
+   شيئًا جديدًا ولا تَكتب في الحالة. */
+(function (App) {
+  'use strict';
+
+  var Q = App.Quran, ar = App.ar;
+
+  /* الزللُ مفاتيحُه «سورة:آية»؛ يُجمَع على صفحاتِه */
+  function pages() {
+    var bag = App.state.slips || {}, by = {}, k, r, kk, v;
+    for (k in bag) {
+      if (!bag.hasOwnProperty(k) || k.indexOf(':') < 0) continue;
+      r = bag[k];
+      if (!r || !(+r.n > 0)) continue;
+      kk = String(k).split(':');
+      v = Q.verse(+kk[0], +kk[1]);
+      if (!v) continue;
+      if (!by[v.p]) by[v.p] = { p: v.p, v: 0, n: 0, at: '' };
+      by[v.p].v += 1;                        /* مواضعُ الصفحة */
+      by[v.p].n += +r.n;                     /* مجموعُ زلّاتها */
+      if (r.at && r.at > by[v.p].at) by[v.p].at = r.at;
+    }
+    var out = [], key;
+    for (key in by) if (by.hasOwnProperty(key)) out.push(by[key]);
+    out.sort(function (a, b) { return b.n - a.n || a.p - b.p; });
+    return out;
+  }
+
+  function ayaWord(n) {
+    return n === 1 ? 'موضعٌ واحد' : n === 2 ? 'موضعان'
+         : n <= 10 ? ar(n) + ' مواضع' : ar(n) + ' موضعًا';
+  }
+  function slipWord(n) {
+    return n === 1 ? 'زلّةٌ واحدة' : n === 2 ? 'زلّتان'
+         : n <= 10 ? ar(n) + ' زلّات' : ar(n) + ' زلّة';
+  }
+  function place(p) {
+    return 'سورة ' + Q.surahName(Q.surahOf(p)) + ' — الجزء ' + ar(Q.juzOf(p));
+  }
+
+  App.screen('slips', function () {
+    var w = App.el('div', 'stack-lg');
+
+    var hd = App.el('header', '');
+    hd.appendChild(App.el('h1', 'h1', 'أخطائي'));
+    hd.appendChild(App.el('p', 'small',
+      'تُجمَع من تسميعك. والموضعُ الذي زَلَلتَ فيه أحقُّ بوقتك '
+      + 'من موضعٍ تُحسِنه.'));
+    w.appendChild(hd);
+
+    var rows = pages();
+    var card = App.el('section', 'card');
+
+    if (!rows.length) {
+      card.appendChild(App.el('b', 'h2', 'لا زلَلَ مسجَّلًا بعد'));
+      card.appendChild(App.el('p', 'small sl-empty',
+        'يُكتَب هنا ما تَزِلّ فيه حين تُسمِّع، فتَعود إليه وحدَه. '
+        + 'والإصابةُ تَمحو زلّةً، فما أتقنتَه يَخرج من هذا الباب.'));
+      var go = App.el('button', 'btn btn-pri btn-block');
+      go.type = 'button';
+      go.textContent = 'ابدأِ التسميع';
+      go.onclick = function () { App.go('samme'); };
+      card.appendChild(go);
+      w.appendChild(card);
+      return w;
+    }
+
+    var tot = 0;
+    rows.forEach(function (r) { tot += r.n; });
+    card.appendChild(App.el('b', 'h2',
+      slipWord(tot) + ' لم تُكفِّرها إصابةٌ بعد'));
+
+    rows.forEach(function (r) {
+      var b = App.el('button', 'sl-row');
+      b.type = 'button';
+
+      var n = App.el('span', 'sl-n');
+      n.textContent = ar(r.n);
+      b.appendChild(n);
+
+      var tx = App.el('span', 'sl-tx');
+      tx.appendChild(App.el('b', 'sl-t', 'صفحة ' + ar(r.p)));
+      tx.appendChild(App.el('span', 'sl-s', ayaWord(r.v) + ' — ' + place(r.p)));
+      b.appendChild(tx);
+
+      var go2 = App.el('span', 'sl-go');
+      go2.innerHTML = App.icon('chevron', 18);
+      b.appendChild(go2);
+
+      b.setAttribute('aria-label', 'صفحة ' + ar(r.p) + '، ' + ayaWord(r.v)
+        + '؛ سمِّعْ ما زَلَلتَ فيه وحدَه');
+      b.onclick = function () { App.go('tasmee', { p: r.p, only: 'slips' }); };
+      card.appendChild(b);
+    });
+    w.appendChild(card);
+
+    /* والاختبارُ يَقبل سورةً أو جزءًا لا قائمةَ آيات، فيُسمَّى ما
+       يَقع فعلًا: جزءُ أكثرِ صفحاتك زللًا. */
+    var j = Q.juzOf(rows[0].p);
+    var ex = App.el('button', 'btn btn-ghost btn-block');
+    ex.type = 'button';
+    ex.textContent = 'اختبِرني في الجزء ' + ar(j);
+    ex.onclick = function () {
+      App.go('exam', { scope: { kind: 'juz', j: j }, go: 1 });
+    };
+    w.appendChild(ex);
+
+    return w;
+  });
+
+  /* ══ ولأخطائي موعد ═══════════════════════════════════════════════
+     البابُ صحيحُ البناء — الزلّةُ تُكفّرها إصابة — لكنّه ساكن: لا
+     يُستدعى الطالبُ إليه، فيَصير سِجِلًّا يُقرأ لا عملًا يُعمَل. ولا
+     يَنفع الحفظَ سِجِلٌّ.
+
+     فيُنادى به في شاشةِ اليومِ مع الوِرد، بسطرٍ واحدٍ تحتَ النداء:
+     كم موضعًا يَنتظر، وبابٌ إليه. ولا يُزاحِم فعلَ اليومِ الأوّل:
+     هو تحتَه لا فوقَه. */
+  function waiting() {
+    var rows = pages();
+    if (!rows.length) return null;
+    var n = 0;
+    rows.forEach(function (r) { n += r.v; });
+    var b = App.el('button', 'btn btn-ghost btn-block sl-call');
+    b.type = 'button';
+    b.textContent = (n === 1 ? 'موضعٌ واحدٌ يَنتظرك'
+      : n === 2 ? 'موضعان يَنتظرانك'
+      : n <= 10 ? ar(n) + ' مواضعَ تَنتظرك'
+      : ar(n) + ' موضعًا يَنتظرك');
+    b.setAttribute('aria-label',
+      'أخطائي: ' + ar(n) + ' موضعًا زَلَلتَ فيه؛ أقدمُها أوّلًا');
+    b.onclick = function () { App.go('slips'); };
+    return b;
+  }
+
+  /* ويُؤجَّل إلى ما بعدَ الإطار: بطاقةُ النداءِ تُعلَّق في مستمعٍ
+     آخرَ للحدثِ نفسِه، والمستمعونَ يُنادَون بترتيبِ تسجيلِهم — وهذا
+     الملفُّ قبلَه في الترتيب، فلو عُلِّق في حينِه لم يَجد البطاقةَ
+     بعد. */
+  App.on_('drawn', function (d) {
+    if (!d || d.name !== 'home') return;
+    setTimeout(hang, 0);
+  });
+
+  function hang() {
+    var nd = document.querySelector('#pane .nd');
+    if (!nd || nd.querySelector('.sl-call')) return;
+    var w = waiting();
+    if (!w) return;
+    w.style.marginBlockStart = '10px';
+    var then = nd.querySelector('.nd-then') || nd.querySelector('.sr-why');
+    if (then) nd.insertBefore(w, then); else nd.appendChild(w);
+  }
+
+}(window.App));
+
+/* ══ 96-03-doors.js ══ */
+/* ══ بابانِ في «سمِّع» ════════════════════════════════════════════
+   «سمِّع» و«اختبِرني» نيّةٌ واحدة: أن أختبرَ حفظي. فلا يُزاد لسانٌ
+   سادسٌ في الشريط — الشريطُ خمسةٌ بشرطٍ قديم — إنّما يُفتَح في
+   «سمِّع» بابانِ إلى ما يُشبهها:
+
+     · اختبِرني بأسئلة  → المحرّكُ القائمُ بثمانيةِ أصنافٍ من الأسئلة.
+     · أخطائي           → ما زَلَلتُ فيه، مجموعًا من تسميعي.
+
+   ويُعلَّقان بعد رسمِ الشاشةِ لا بتعديلِها: فتحةُ ‎drawn‎ قائمةٌ في
+   الأساس، فلا تُمَسّ وحدةُ «سمِّع» بحرف. */
+(function (App) {
+  'use strict';
+
+  App.on_('drawn', function (d) {
+    if (!d || d.name !== 'samme') return;
+    /* الشاشةُ تُرسَم ابنًا مباشرًا لـ‎#pane‎ (أو للصحيفةِ إن فُتحت
+       صحيفةً)، ولا صنفَ ‎.screen‎ عليها. فيُؤخَذ الابنُ الأوّل. */
+    var sh = document.querySelector('#sheet.on');
+    var host = sh ? sh.querySelector('.stack-lg, .stack')
+                  : document.querySelector('#pane > *');
+    if (!host || host.querySelector('.dr-wrap')) return;
+
+    var w = App.el('div', 'card dr-wrap');
+    w.appendChild(App.el('b', 'h2', 'أو اختبِرْ نفسَك'));
+
+    door(w, 'اختبِرني بأسئلة',
+         'أسئلةٌ من محفوظك: إكمالُ الآية، وموضعُها، والمتشابهات',
+         'target', function () { App.go('exam'); });
+
+    var n = count();
+    door(w, 'أخطائي',
+         n ? 'تُجمَع من تسميعك — ' + App.ar(n) + ' موضعًا'
+           : 'تُجمَع من تسميعك',
+         'review', function () { App.go('slips'); });
+
+    host.appendChild(w);
+  });
+
+  function count() {
+    var bag = App.state.slips || {}, n = 0, k;
+    for (k in bag) {
+      if (k.indexOf(':') < 0) continue;
+      if (bag[k] && +bag[k].n > 0) n++;
+    }
+    return n;
+  }
+
+  function door(host, t, s, icon, fn) {
+    var b = App.el('button', 'sl-row');
+    b.type = 'button';
+    var i = App.el('span', 'sl-n');
+    i.innerHTML = App.icon(icon, 17);
+    b.appendChild(i);
+    var tx = App.el('span', 'sl-tx');
+    tx.appendChild(App.el('b', 'sl-t', t));
+    tx.appendChild(App.el('span', 'sl-s', s));
+    b.appendChild(tx);
+    var go = App.el('span', 'sl-go');
+    go.innerHTML = App.icon('chevron', 18);
+    b.appendChild(go);
+    b.onclick = fn;
+    host.appendChild(b);
+  }
+
+}(window.App));
+
+/* ══ 96-04-nida.js ══ */
+/* ══ النداء — فعلٌ واحدٌ ظاهرٌ في كلِّ لحظة ════════════════════════
+   قال صاحبُ التطبيق: «كيف أخلّي الطالبَ إذا دخل لا يَضيع ولا
+   يَتوه؟»
+
+   وقِيسَ فظَهر أنّ الدخولَ ليس موضعَ التيه: ثلاثةُ أسئلةٍ ثمّ
+   يَنتهي إلى وِرده. والتيهُ بعدَه: خمسةُ ألسنٍ أسفلَ الشاشة، وبطاقةٌ
+   فيها ثلاثةُ صفوفٍ مُرتَّبة — وكلُّها صحيح، لكنْ ليس فيها أحدٌ
+   يَقول له: **افعلْ هذا الآن**.
+
+   والفرقُ بين «هذه خياراتُك» و«هذا عملُك» هو الفرقُ بين طالبٍ
+   يَقرأ الشاشةَ وطالبٍ يَفتح المصحف. فالصفُّ المُبرَزُ يُخبِر،
+   والنداءُ يَأمر — والأمرُ أهدى للمبتدئ.
+
+   فهذه الوحدةُ لا تَحذف صفًّا ولا تُغيّر حسابًا ولا تَكتب في
+   الحالة: تَقرأ ما حَسَبته شاشةُ اليومِ نفسُها، وتُقدّم منه واحدًا
+   بصيغةِ الأمرِ فوق البطاقة. فإن تمّ الوِردُ قالت: تمّ. */
+(function (App) {
+  'use strict';
+
+  var Q = App.Quran, ar = App.ar;
+
+  /* الفعلُ باسمِه لا بوصفِه: «احفظْ» أهدى من «الجديد» */
+  var ACT = [
+    { v: 'احفظْ',  n: 'الجديد' },
+    { v: 'ثبِّتْ',  n: 'القريب' },
+    { v: 'راجعْ',  n: 'البعيد' },
+    { v: 'اقرأْ',  n: 'التلاوة' }
+  ];
+
+  var SEEN = null;     /* ما حَسَبته الشاشةُ، يُلتقَط عند رسمِها */
+
+  App.on_('home-drawn', function (d) { SEEN = d && d.stages ? d.stages : null; });
+
+  /* جمعُ مدى المرحلةِ — ولا يُكذَب في المتفرّق: منهجانِ متباعدانِ
+     ليسا مدًى واحدًا، فيُفتَح أوّلُهما بمداه وحدَه. */
+  function portion(items) {
+    var parts = [];
+    items.forEach(function (it) { if (it.r) parts.push(it.r); });
+    if (!parts.length) return null;
+    parts.sort(function (a, b) { return a.from - b.from; });
+    var lo = parts[0].from, hi = 0, n = 0;
+    parts.forEach(function (r) { n += r.count; if (r.to > hi) hi = r.to; });
+    return { from: lo, to: hi, n: n, parts: parts, solid: (hi - lo + 1) === n };
+  }
+
+  function where(por) {
+    if (por.n === 1) return 'صفحة ' + ar(por.from);
+    if (por.solid) return 'صفحة ' + ar(por.from) + ' إلى ' + ar(por.to);
+    return (por.n <= 10 ? ar(por.n) + ' صفحات' : ar(por.n) + ' صفحة')
+      + ' · من ' + ar(por.from);
+  }
+
+  function place(p) {
+    try {
+      return 'سورة ' + Q.surahName(Q.surahOf(p)) + ' · الجزء ' + ar(Q.juzOf(p));
+    } catch (e) { return ''; }
+  }
+
+  /* ── البناء ──────────────────────────────────────────────────── */
+  function build() {
+    if (!SEEN) return null;
+    var i, items, por, next = -1, rest = [];
+    for (i = 0; i < SEEN.length; i++) {
+      items = SEEN[i];
+      if (!items || !items.length) continue;
+      if (items.every(function (it) { return it.did; })) continue;
+      por = portion(items);
+      if (!por) continue;
+      if (next < 0) { next = i; } else { rest.push(ACT[i].n); }
+    }
+
+    var w = App.el('section', 'card nd');
+
+    if (next < 0) {
+      /* تمّ: لا يُترَك الطالبُ بلا بابٍ، ولا يُدفَع إلى زيادةٍ
+         لم يَطلبها. بابٌ هادئٌ إلى المصحفِ وحدَه. */
+      w.classList.add('nd-done');
+      w.appendChild(App.el('p', 'nd-eyebrow', 'وِردُ اليوم'));
+      w.appendChild(App.el('b', 'nd-big', 'تمّ'));
+      w.appendChild(App.el('p', 'small nd-place',
+        'ما بَقِي عليك شيءٌ اليوم. وإن شئتَ أن تَقرأ فالمصحفُ مفتوح.'));
+      var bq = App.el('button', 'btn btn-ghost btn-block nd-go');
+      bq.type = 'button';
+      bq.textContent = 'افتحِ المصحف';
+      bq.onclick = function () { App.go('mushaf'); };
+      w.appendChild(bq);
+      return w;
+    }
+
+    items = SEEN[next];
+    por = portion(items);
+    var a = ACT[next];
+
+    w.appendChild(App.el('p', 'nd-eyebrow', 'الآن'));
+
+    var big = App.el('b', 'nd-big');
+    big.appendChild(App.el('span', 'nd-verb', a.v));
+    big.appendChild(App.el('span', 'nd-what', where(por)));
+    w.appendChild(big);
+
+    var pl = place(por.from);
+    if (pl) w.appendChild(App.el('p', 'small nd-place', pl));
+
+    var go = App.el('button', 'btn btn-pri btn-block nd-go');
+    go.type = 'button';
+    go.textContent = 'افتحِ المصحف';
+    go.setAttribute('aria-label', a.v + ' ' + where(por) + '؛ افتحِ المصحف');
+    go.onclick = function () {
+      var r0 = por.solid ? por : por.parts[0];
+      App.go('qpage', { p: r0.from, from: r0.from, to: r0.to });
+    };
+    w.appendChild(go);
+
+    /* وما بعدَه يُذكَر ولا يُزاحِم: ليَعلمَ أنّ لليومِ نهاية */
+    if (rest.length) {
+      w.appendChild(App.el('p', 'small nd-then',
+        'ثمّ: ' + rest.join(' · ')));
+    }
+    return w;
+  }
+
+  /* يُعلَّق بعد أن تَستقرّ الشاشةُ في اللوح: البطاقةُ حينئذٍ لها
+     أبٌ، فيُدَسّ النداءُ قبلها بلا أن تُمَسّ. */
+  App.on_('drawn', function (d) {
+    if (!d || d.name !== 'home') return;
+    var card = document.querySelector('#pane .wh-card');
+    if (!card || !card.parentNode) return;
+    /* بطاقةُ «لم يُرتَّب وِردُك» نداءٌ بنفسِها فلا تُثنّى */
+    if (!SEEN) return;
+    var nd = build();
+    if (!nd) { SEEN = null; return; }
+    card.parentNode.insertBefore(nd, card);
+
+    /* ولا يُقال الشيءُ مرّتَين: مَن وِردُه مرحلةٌ واحدةٌ صار
+       النداءُ وبطاقةُ الوِردِ خبرَين عن صفحةٍ واحدة — وهو عينُ
+       الازدواجِ الذي أصلحناه في «أخطائي». فتُطوى البطاقةُ حينئذٍ
+       ما لم يَكن فيها زيادةُ علمٍ كسطرِ الدورة. */
+    var rows = card.querySelectorAll('.wh-row').length;
+    /* بصنفٍ لا بـ‎hidden‎: ‎.card‎ تَفرض ‎display‎ فتَغلِبه السِّمة */
+    if (rows <= 1 && !card.querySelector('.cy-rule')) card.classList.add('nd-hush');
+    SEEN = null;
+  });
+
+}(window.App));
+
+/* ══ 96-05-tariq.js ══ */
+/* ══ وضعُ الطريق — بابٌ واحدٌ للمبتدئ ══════════════════════════════
+   قال صاحبُ التطبيق: «الطالبُ الذي يُريد أن يَبدأ حفظَ القرآن —
+   طالبًا كان أو شابًّا أو رجلًا كبيرًا مبتدئًا — ولا يُريد هذه
+   التقسيماتِ والتشتيتات: هل يُمكن أن تَكون ثَمَّ منهجيّةٌ تُبقيه
+   مركِّزًا ويَستمرّ فيها إلى أن يُنجز؟»
+
+   والعلّةُ ليست في المنهج: «الجديدُ ثمّ القريبُ ثمّ البعيد» هو
+   طريقةُ الحَلَقاتِ بعينِها. العلّةُ في مساحةِ العَرْض: خمسةُ ألسنٍ
+   أسفلَ الشاشة، وأربعةٌ في «تقدُّمي»، وثلاثةُ صفوفٍ في الوِرد —
+   وكلُّها صوابٌ لمن بَلغ، وكلُّها ضوضاءُ لمن لم يَبدأ.
+
+   فهذا **قناعٌ** لا تطبيقٌ ثانٍ: المحرِّكُ كما هو — الخُطَطُ
+   والمصحفُ والتسميعُ والعلامة — والمعروضُ أقلّ. فلا يُبنى شيءٌ
+   مرّتَين ولا يُصان شيءٌ مرّتَين، وإذا انتهى الوضعُ عاد التطبيقُ
+   كاملًا بلا هجرةِ بيانات.
+
+   وينتهي وحدَه: سبعةُ أيّامٍ مُسجَّلةٌ كافيةٌ لأن تَستقرّ العادة،
+   فتُفتَح الأبوابُ بسطرٍ واحدٍ يُخبره. فلا يُلقى في تطبيقٍ كامل،
+   ولا يَبقى حبيسَ وضعٍ مُبسَّط. وله أن يَفتحها قبل ذلك بلمسة. */
+(function (App) {
+  'use strict';
+
+  var P = App.Plans, ar = App.ar;
+  var HIDE = ['stats', 'samme', 'circles'];   /* ما يُطوى عن المبتدئ */
+  var NEED = 7;                               /* أيّامُ استقرارِ العادة */
+
+  /* ── الحال ───────────────────────────────────────────────────── */
+  function setting() {
+    var s = App.state.settings;
+    if (!s) { s = App.state.settings = {}; }
+    return s;
+  }
+
+  /* الأيّامُ المُسجَّلةُ لا الجلسات: مَن سجّل في يومٍ ثلاثَ مرّاتٍ
+     واظب يومًا واحدًا. */
+  function daysDone() {
+    var seen = {}, n = 0;
+    (App.state.plans || []).forEach(function (p) {
+      var lg = p.log || {}, k;
+      for (k in lg) {
+        if (lg.hasOwnProperty(k) && lg[k] > 0 && !seen[k]) { seen[k] = 1; n++; }
+      }
+    });
+    return n;
+  }
+
+  /* لا يُفرَض الوضعُ على أحد: يَختاره صاحبُه في أوّلِ شاشة. وهذا
+     جوابُ ما خَشيه صاحبُ التطبيق — «قد يَنظر بعضُ الإخوةِ الذين
+     لهم باعٌ طويلٌ في الحفظِ إلى غيابِ بعضِ الأيقوناتِ على أنّه
+     نقصٌ في التطبيق»: فمَن له باعٌ لا يَرى الوضعَ أصلًا، ومَن
+     اختاره يَعلم أنّه اختارَه ويَعلم أين مَخرجُه. */
+  function on() {
+    if (setting().road !== true) return false;
+    return daysDone() < NEED;
+  }
+
+  /* ── القائد: المنهجُ الذي يُقاس به الطريق ───────────────────────
+     وهو منهجُ الحفظِ غيرُ التابع — وعليه يَدور كلُّ شيء. */
+  function lead() {
+    var out = null;
+    (App.state.plans || []).forEach(function (p) {
+      if (p.follows || p.kind !== 'hifz') return;
+      if (!out) out = p;
+    });
+    return out;
+  }
+
+  /* ── الأنماط ─────────────────────────────────────────────────── */
+  var DONE = false;
+  function styleOnce() {
+    if (DONE) return;
+    DONE = true;
+    var st = document.createElement('style');
+    st.id = 'tq-css';
+    st.textContent = [
+      /* سطرُ الطريق: أين أنت من مَداك — بلا نِسَبٍ ولا دورات */
+      'html .tq-road{margin:14px 0 2px;display:flex;align-items:center;gap:10px;',
+      '  font-size:13.5px;color:var(--ink-mut)}',
+      'html .tq-road b{color:var(--ink);font-weight:700;white-space:nowrap}',
+      'html .tq-bar{flex:1 1 auto;min-width:0;height:5px;border-radius:999px;',
+      '  background:var(--hair-2);overflow:hidden}',
+      'html .tq-bar i{display:block;height:100%;background:var(--gold)}',
+      /* بابُ فتحِ الأبواب: سطرٌ خافتٌ في ذيلِ الشاشةِ لا زرٌّ يُزاحم */
+      'html .tq-open{display:block;width:100%;min-height:44px;background:none;',
+      '  border:0;color:var(--ink-faint);font:inherit;font-size:13px;',
+      '  text-decoration:underline;text-underline-offset:4px;cursor:pointer}',
+      'html .tq-open:focus-visible{outline:2px solid var(--gold);outline-offset:3px}',
+      /* بشارةُ الفتح: تُقال مرّةً ثمّ تُنسى */
+      'html .tq-news{border-inline-start:3px solid var(--gold);padding-inline-start:12px}',
+      'html .tq-news b{display:block;font-size:16px;color:var(--ink);margin-block-end:4px}',
+      'html .tq-doors{display:flex;gap:10px;margin-block-start:10px}',
+      'html .tq-doors > .btn{flex:1 1 0;min-width:0;padding-inline:12px}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  /* ── الألسنةُ أسفلَ الشاشة ───────────────────────────────────── */
+  /* الشريطُ يُرسَم بعدَ بثِّ «رُسمت»، فلو طُويت ألسنتُه في حينِها
+     أُعيد بناؤه فوقَها. فيُؤجَّل إلى ما بعدَ الإطار. */
+  function maskSoon() { setTimeout(maskNav, 0); }
+
+  function maskNav() {
+    var nav = document.getElementById('nav');
+    if (!nav) return;
+    var kids = nav.querySelectorAll('button[data-tab]'), i, n = 0;
+    for (i = 0; i < kids.length; i++) {
+      var hide = on() && HIDE.indexOf(kids[i].dataset.tab) >= 0;
+      kids[i].style.display = hide ? 'none' : '';
+      if (!hide) n++;
+    }
+    if (n) nav.style.gridTemplateColumns = 'repeat(' + n + ',1fr)';
+  }
+
+  /* ── سطرُ الطريق ─────────────────────────────────────────────── */
+  function roadLine() {
+    var p = lead();
+    if (!p) return null;
+    var tot = P.total(p), got = Math.min(p.done || 0, tot);
+    if (!tot) return null;
+    var at = Math.min(p.from + got, p.to);
+
+    var w = App.el('p', 'small tq-road');
+    w.appendChild(App.el('b', '', got >= tot
+      ? 'أتممتَ مَداك'
+      : 'صفحة ' + ar(at - p.from + 1) + ' من ' + ar(tot)));
+    var bar = App.el('span', 'tq-bar');
+    var fil = App.el('i');
+    fil.style.width = Math.round(got / tot * 100) + '%';
+    bar.appendChild(fil);
+    w.appendChild(bar);
+    w.setAttribute('role', 'img');
+    w.setAttribute('aria-label',
+      'أتممتَ ' + ar(got) + ' من ' + ar(tot) + ' صفحة في ' + P.titleFor(p));
+    return w;
+  }
+
+  /* ── البشارة: تُقال مرّةً واحدةً حين تُفتَح الأبواب ─────────── */
+  function news() {
+    var s = setting();
+    if (s.roadTold) return null;
+    s.roadTold = 1;
+    try { App.save(); } catch (e) {}
+    var w = App.el('section', 'card tq-news');
+    w.appendChild(App.el('b', '', 'واظبتَ سبعةَ أيّام'));
+    w.appendChild(App.el('p', 'small',
+      'فُتحت لك الأبوابُ التي كانت مطويّة: التسميعُ بابًا مستقلًّا، '
+      + 'ولوحةُ تقدُّمك، وحلقتُك. وهي أسفلَ الشاشة.'));
+    return w;
+  }
+
+  /* ── المَخرج ─────────────────────────────────────────────────── */
+  function leave() {
+    setting().road = false;
+    try { App.save(); } catch (e) {}
+    App.go('home', null, true);
+  }
+  function enter() {
+    setting().road = true;
+    try { App.save(); } catch (e) {}
+    App.go('home', null, true);
+  }
+
+  function openDoor(pane) {
+    if (!pane || pane.querySelector('.tq-open')) return;
+    var op = App.el('button', 'tq-open');
+    op.type = 'button';
+    op.textContent = 'أظهرْ كلَّ الأبواب';
+    op.onclick = leave;
+    pane.appendChild(op);
+  }
+
+  /* وبابٌ ثانٍ في الإعدادات: هناك يَبحث الناسُ عن المفاتيح، وهي
+     تُبلَغ من كلِّ شاشةٍ من أعلى الزاوية. ويَعمل في الاتّجاهَين،
+     فمَن أغلق الوضعَ له أن يَعود إليه. */
+  function switchCard() {
+    var road = on();
+    var w = App.el('section', 'card tq-sw');
+    w.appendChild(App.el('b', 'h3', 'وضعُ الطريق'));
+    w.appendChild(App.el('p', 'small', road
+      ? 'التطبيقُ الآن مطويٌّ على بابٍ واحدٍ كلَّ يوم. '
+        + 'وكلُّ ما طُوي باقٍ كما هو.'
+      : 'يَطوي التطبيقَ على بابٍ واحدٍ كلَّ يوم: لسانانِ أسفلَ '
+        + 'الشاشةِ وبطاقةٌ واحدة. لا يُحذَف شيء.'));
+    var b = App.el('button', 'btn btn-block tq-sw-go');
+    b.type = 'button';
+    b.className = 'btn btn-block tq-sw-go ' + (road ? 'btn-ghost' : 'btn-pri');
+    b.textContent = road ? 'أظهرْ كلَّ الأبواب' : 'ابدأْ وضعَ الطريق';
+    b.onclick = road ? leave : enter;
+    w.appendChild(b);
+    return w;
+  }
+
+  /* ── الشاشة ──────────────────────────────────────────────────── */
+  App.on_('drawn', function (d) {
+    if (!d) return;
+    styleOnce();
+    maskSoon();
+
+    if (d.name === 'settings') {
+      var host = document.querySelector('#pane .segpane > *') ||
+                 document.getElementById('pane');
+      if (host && !host.querySelector('.tq-sw')) host.appendChild(switchCard());
+      return;
+    }
+
+    if (d.name !== 'home') return;
+
+    var pane = document.getElementById('pane');
+    if (!pane) return;
+
+    /* كانت هنا بطاقةُ «كيف تُحبّ أن يَبدأ معك؟». ورآها صاحبُ
+       التطبيقِ فقال: «شكلُ التطبيقِ أجملُ بكلِّ الأبواب» — وهو
+       حُكمٌ على الوجهَين معًا: الكاملُ أحسنُ منظرًا، والسؤالُ
+       نفسُه زيادةٌ في أوّلِ شاشة.
+
+       فالأصلُ هو التطبيقُ كاملًا بلا سؤال، ووضعُ الطريقِ مفتاحٌ
+       في الإعداداتِ لمن أراده — لا بابٌ يُعرَض على كلِّ داخل. */
+
+    /* انتهى الوضعُ بالمواظبة: تُقال البشارةُ مرّةً فوقَ النداء */
+    if (setting().road === true && !on()) {
+      setting().road = false;
+      try { App.save(); } catch (e) {}
+      var nw = news();
+      if (nw) {
+        var nd0 = pane.querySelector('.nd');
+        if (nd0 && nd0.parentNode) nd0.parentNode.insertBefore(nw, nd0);
+      }
+      maskSoon();
+      return;
+    }
+    if (!on()) return;
+
+    /* ١ · يُطوى ما ليس من عملِ اليوم: بطاقةُ الوِردِ بصفوفها —
+       والنداءُ قال خلاصتَها — وشريطُ المواظبةِ وبابُ الإعداد. */
+    var i, kill = ['.wh-card', '.t-keep', '.wh-tune'];
+    for (i = 0; i < kill.length; i++) {
+      var el = pane.querySelector(kill[i]);
+      /* شريطُ المواظبةِ صفٌّ داخلَ بطاقة، فتُطوى البطاقةُ كلُّها
+         لا الصفُّ وحدَه وإلّا بَقي إطارٌ فارغٌ يَشغل الشاشة. */
+      if (el && el.closest) el = el.closest('.card') || el;
+      if (el) el.style.display = 'none';
+    }
+
+    /* المَخرجُ أوّلًا، قبل أيِّ شرط. كان مَوضعُه بعد شرطِ وجودِ
+       بطاقةِ النداء، فإذا غابت البطاقةُ لسببٍ ما — ولها أحوالٌ
+       تَغيب فيها — بَقي صاحبُه في وضعٍ لا يَخرج منه: لسانانِ
+       ولا بابَ رجوع. وهذا أسوأُ ما يُصيب قناعًا: أن يَصير سجنًا.
+       فلا يُعلَّق مَخرجٌ على شرط. */
+    openDoor(pane);
+
+    var nd = pane.querySelector('.nd');
+    if (!nd) return;
+
+    /* ٢ · سطرُ الطريقِ تحتَ النداء: جملةٌ واحدةٌ تَقول أين هو */
+    var rd = roadLine();
+    if (rd) {
+      var then = nd.querySelector('.nd-then');
+      if (then && then.parentNode) then.parentNode.removeChild(then);
+      /* فوقَ الزرِّ لا تحتَه: الخبرُ يُقرأ ثمّ يُعمَل به */
+      var go = nd.querySelector('.nd-go');
+      if (go) nd.insertBefore(rd, go); else nd.appendChild(rd);
+    }
+
+    /* ٣ · التسميعُ بابُه من هنا ما دام لسانُه مطويًّا */
+    /* بابانِ لا بابٌ واحد: التسميعُ الحرُّ والاختبار. فطيُّ لسانٍ
+       لا يَعني حذفَ بابه، وإلّا قيل: التطبيقُ ناقص. ومن «سمِّع»
+       يَبلُغ التسميعَ الحرَّ بكلِّ مَداه، ومن «اختبِرني» الأسئلة. */
+    if (!nd.querySelector('.tq-doors')) {
+      var doors = App.el('div', 'tq-doors');
+      var sm = App.el('button', 'btn btn-ghost tq-samme');
+      sm.type = 'button';
+      sm.textContent = 'سمِّعْ';
+      sm.onclick = function () { App.go('samme'); };
+      doors.appendChild(sm);
+
+      var ex = App.el('button', 'btn btn-ghost tq-exam');
+      ex.type = 'button';
+      ex.textContent = 'اختبِرني';
+      ex.onclick = function () { App.go('exam'); };
+      doors.appendChild(ex);
+
+      nd.appendChild(doors);
+    }
+
+  });
+
+  App.Tariq = { on: on, days: daysDone, need: NEED };
+
+}(window.App));
+
+/* ══ 96-06-tilawa.js ══ */
+/* ══ التلاوةُ الحرّة — مصحفٌ بلا وِرد ═══════════════════════════════
+   قال صاحبُ التطبيق: «أُريد أن يَكون المصحفُ موجودًا، بحيث إذا
+   فتحتُ للتلاوةِ بدونِ أيِّ وِردٍ أستطيع تلاوةً حرّة.»
+
+   والمصحفُ يَعمل بلا منهجٍ بالفعل — جُرِّب فانفتحت صفحةُ الفاتحةِ
+   بلا خُطّةٍ واحدة. لكنّ البابَ مُوصَدٌ من قبلُ: مَن فرغ من
+   التعريفِ أُرسِل إلى ثلاثةِ أسئلةٍ لا مَخرجَ منها إلّا بجوابها،
+   فمَن أراد أن يَقرأ وحدَه وَجب عليه أن يَبنيَ وِردًا لا يُريده.
+
+   والقرآنُ يُقرَأ قبل أن يُحفَظ، ومَن دخل ليَتلوَ اليومَ قد يَبني
+   وِردَه غدًا. فلا يُحبَس على بابٍ واحد. */
+(function (App) {
+  'use strict';
+
+  var DONE = false;
+  function styleOnce() {
+    if (DONE) return;
+    DONE = true;
+    var st = document.createElement('style');
+    st.id = 'tl-css';
+    st.textContent = [
+      'html .tl-skip{display:block;width:100%;min-height:44px;background:none;',
+      '  border:0;color:var(--ink-faint);font:inherit;font-size:13.5px;',
+      '  text-decoration:underline;text-underline-offset:4px;cursor:pointer;',
+      '  margin-block-start:4px}',
+      'html .tl-skip:focus-visible{outline:2px solid var(--gold);outline-offset:3px}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  /* ══ شاشةُ التهيئةِ لا أبوابَ لها ════════════════════════════════
+     كان شريطُ الألسنةِ الخمسةِ ظاهرًا أسفلَ أسئلةِ البداية. وشاشةُ
+     تهيئةٍ فيها خمسةُ أبوابٍ للخروجِ ليست تهيئة: الطالبُ يُسأَل
+     ثلاثةَ أسئلةٍ ليُرتَّب له وِردُه، فإن فُتحت له الأبوابُ خرج قبل
+     أن يَتمّ له شيء. فيُطوى الشريطُ هنا وحدَه ويَعود بعدَها. */
+  App.on_('drawn', function (d) {
+    if (!d) return;
+    var nav = document.getElementById('nav');
+    if (nav) nav.style.display = (d.name === 'start') ? 'none' : '';
+    if (d.name !== 'start') return;
+    styleOnce();
+    var pane = document.getElementById('pane');
+    if (!pane || pane.querySelector('.tl-skip')) return;
+
+    /* ولا يُعرَض على مَن له وِردٌ: هو جاء يُبدّله لا يَهرب منه */
+    if ((App.state.plans || []).length) return;
+
+    var b = App.el('button', 'tl-skip');
+    b.type = 'button';
+    b.textContent = 'أو افتحِ المصحفَ للتلاوةِ الآن';
+    b.setAttribute('aria-label',
+      'افتحِ المصحفَ للتلاوةِ الحرّةِ بلا وِرد؛ ولك أن تَبنيَ وِردَك متى شئت');
+    b.onclick = function () { App.go('mushaf'); };
+    pane.appendChild(b);
+  });
+
+}(window.App));
+
+/* ══ 96-07-tams.js ══ */
+/* ══ الصفحةُ المَطموسة — اختبارٌ على صورةِ الصفحة ══════════════════
+   الحافظُ يَستدعي من صورةِ الصفحةِ لا من قائمةٍ أمامَه: يَعرف أنّ
+   هذه الكلمةَ في أعلى اليمينِ وتلك في آخرِ السطرِ الخامس. والسؤالُ
+   ذو الخياراتِ — على نفعِه — يَقيس التمييزَ لا الاستدعاء، لأنّ
+   الجوابَ معروضٌ أمامَه فيَكفيه أن يَعرفه إذا رآه.
+
+   فهذه الصفحةُ تُعرَض بخطِّ المصحفِ المدَنيِّ كما هي، وقد طُمِست
+   منها كلماتٌ متفرّقة. فيَقرأ السطرَ فإذا بَلَغ المَطموسَ استدعاه
+   من حفظِه، ثمّ لَمَسه فانكشف: أصابَ أم لم يُصِب. ولا خيارات —
+   الخياراتُ تَهدم المقصود.
+
+   وهو عملُ الحَلَقةِ نفسُه: الشيخُ يَسكت عند الكلمةِ فيُكمِل
+   الطالب. وقاعدةُ التطبيقِ في التسميعِ محفوظةٌ هنا: **لا يُلقَّن**
+   حتى يَطلب الكشفَ بنفسِه. */
+(function (App) {
+  'use strict';
+
+  var Q = App.Quran, ar = App.ar;
+  var HOLES = 10;              /* ما يُطمَس من الصفحةِ الواحدة */
+
+  var DONE = false;
+  function styleOnce() {
+    if (DONE) return;
+    DONE = true;
+    var st = document.createElement('style');
+    st.id = 'tm-css';
+    st.textContent = [
+      'html .tm-wrap{display:flex;flex-direction:column;gap:12px}',
+      'html .tm-head{display:flex;align-items:baseline;gap:10px;',
+      '  justify-content:space-between;font-size:13.5px;color:var(--ink-mut)}',
+      'html .tm-head b{color:var(--ink);font-size:15px}',
+      'html .tm-paper{background:var(--paper);border-radius:var(--r-lg,14px);',
+      '  padding:16px 12px;',
+      '  box-shadow:0 0 0 1.5px color-mix(in srgb,var(--gold) 45%,transparent) inset,',
+      '    0 0 0 4px var(--paper) inset,',
+      '    0 0 0 5px color-mix(in srgb,var(--gold) 20%,transparent) inset}',
+      'html .tm-page{font-size:20px;line-height:2.05;color:var(--ink);',
+      '  direction:rtl;text-align:center}',
+      'html .tm-line{display:flex;justify-content:space-between;',
+      '  align-items:baseline;white-space:nowrap}',
+      'html .tm-line.tm-head-l{justify-content:center;gap:.3em;color:var(--gold)}',
+      /* المَطموس: فجوةٌ بقدرِ الكلمةِ لا نقطةٌ صغيرة، فيَبقى السطرُ
+         على هيئتِه ولا تَختلّ صورةُ الصفحةِ التي يَحفظ بها. */
+      /* هدفُ لمسٍ حقيقيٌّ أربعةٌ وأربعون، لا رقعةٌ خفيّة: يُرفَع
+         الصندوقُ إلى أربعةٍ وأربعين ويُسحَب هامشُه سالبًا بقدرِ
+         الزيادة، فيَكبُر الهدفُ ولا يَنفتق السطر. */
+      'html .tm-hole{display:inline-block;min-width:2.2em;height:44px;',
+      '  margin-block:-12px;vertical-align:middle;',
+      '  line-height:44px;box-sizing:border-box;',
+      '  border-block-end:2.5px solid var(--gold);background:none;border-inline:0;',
+      '  border-block-start:0;padding:0;margin:0 .06em;cursor:pointer;',
+      '  border-radius:2px}',
+      'html .tm-hole:focus-visible{outline:2px solid var(--gold);outline-offset:3px}',
+      /* الفجوةُ سطرٌ من سطرِ المصحفِ فلا تُرفَع إلى أربعةٍ وأربعين
+         بكسلًا — تَنفتق الصفحةُ وتَفسد صورتُها. فيُوسَّع هدفُ
+         اللمسِ وحدَه برقعةٍ خفيّةٍ تَعلوها ولا تَشغل مكانًا. */
+
+      'html .tm-hole.tm-shown{border-block-end-color:transparent;cursor:default}',
+      'html .tm-shown{color:var(--accent)}',
+      'html .tm-ask{display:flex;gap:10px;margin-block-start:4px}',
+      'html .tm-ask > .btn{flex:1 1 0;min-width:0}',
+      'html .tm-done{text-align:center;color:var(--ink-mut);font-size:14px;',
+      '  line-height:1.8}',
+      'html .tm-done b{display:block;font-size:19px;color:var(--ink);',
+      '  margin-block-end:4px}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  /* ── القياس: السطرُ المَدَنيُّ لا يَنكسر، فيُصغَّر حتى يَسَع ──
+     وهي حسبةُ صفحةِ المصحفِ نفسُها: يُقاس ما رُسم لا ما كُتب،
+     لأنّ بعضَ المتصفّحاتِ تَضرب كلَّ مقاسٍ في مُعامِلِ إتاحة. */
+  var K = 0;
+  function scaleOf(box) {
+    if (K) return K;
+    var keep = box.style.fontSize;
+    box.style.fontSize = '100px';
+    var got = parseFloat(getComputedStyle(box).fontSize) || 100;
+    box.style.fontSize = keep;
+    K = got / 100;
+    if (!(K > 0.2) || !(K < 6)) K = 1;
+    return K;
+  }
+  function widest(rows) {
+    var i, j, kids, nat, w = 0;
+    for (i = 0; i < rows.length; i++) {
+      kids = rows[i].children; nat = 0;
+      for (j = 0; j < kids.length; j++) nat += kids[j].getBoundingClientRect().width;
+      if (nat > w) w = nat;
+    }
+    return w;
+  }
+  function fit(box) {
+    if (!box || !box.isConnected) return;
+    var avail = box.clientWidth;
+    if (!avail) return;
+    box.style.fontSize = '';
+    var base = parseFloat(getComputedStyle(box).fontSize) || 20;
+    var rows = box.querySelectorAll('.tm-line');
+    var w = widest(rows);
+    if (!w || w <= avail) return;
+    var k = scaleOf(box);
+    box.style.fontSize =
+      Math.max(6, Math.floor(base * (avail / w) * 0.99 / k * 100) / 100) + 'px';
+    var t = 0, cur;
+    while (t++ < 3) {
+      w = widest(rows);
+      if (!w || w <= avail) break;
+      cur = parseFloat(box.style.fontSize) || base;
+      box.style.fontSize =
+        Math.max(6, Math.floor(cur * (avail / w) * 0.99 * 100) / 100) + 'px';
+    }
+  }
+
+  /* ── الاختيارُ: أيُّ الكلماتِ تُطمَس ──
+     لا تُطمَس رؤوسُ الآياتِ ولا سطرُ العنوانِ ولا البسملة: تلك
+     علاماتٌ لا محفوظ. وتُفرَّق المَطموساتُ على السطورِ فلا يَجتمع
+     في سطرٍ واحدٍ طَمسانِ متجاوران، وإلّا انقطع السياقُ فلم يَعُد
+     استدعاءً بل تخمينًا. */
+  function holesFor(L) {
+    var spots = [], li, wi, ln;
+    for (li = 0; li < L.l.length; li++) {
+      ln = L.l[li];
+      if (ln.t === 'h' || ln.t === 'b') continue;      /* عنوانٌ أو بسملة */
+      if (ln.w.length < 4) continue;
+      for (wi = 1; wi < ln.w.length - 1; wi++) spots.push([li, wi]);
+    }
+    /* خلطٌ ثابتُ الطريقةِ لا ثابتُ النتيجة */
+    var i, j, t;
+    for (i = spots.length - 1; i > 0; i--) {
+      j = Math.floor(Math.random() * (i + 1));
+      t = spots[i]; spots[i] = spots[j]; spots[j] = t;
+    }
+    var take = [], seen = {};
+    for (i = 0; i < spots.length && take.length < HOLES; i++) {
+      var s = spots[i], kkey = s[0] + ':' + s[1];
+      /* لا جارَ مطموسًا */
+      if (seen[s[0] + ':' + (s[1] - 1)] || seen[s[0] + ':' + (s[1] + 1)]) continue;
+      seen[kkey] = 1;
+      take.push(s);
+    }
+    var map = {};
+    take.forEach(function (s) { map[s[0] + ':' + s[1]] = 1; });
+    return map;
+  }
+
+  /* ── الشاشة ─────────────────────────────────────────────────── */
+  App.screen('tams', function (params) {
+    styleOnce();
+    var p = Math.max(1, Math.min(Q.TOTAL_PAGES, +(params && params.p) || 1));
+    var w = App.el('div', 'stack-lg tm-wrap');
+
+    /* ولا شريطَ عنوانٍ مصنوعًا باليد: لكلِّ شاشةٍ في التطبيقِ سهمُ
+       رجوعٍ في ترويستِه العليا، فشريطٌ ثانٍ يُعيد السهمَ ويُعيد
+       الاسم — وكان سهمي ثلاثةً وثلاثين في ثلاثةٍ وعشرين، دونَ
+       أدنى هدفِ لمسٍ بكثير. */
+
+    w.appendChild(App.el('h1', 'h1', 'الصفحةُ المَطموسة'));
+    var head = App.el('div', 'tm-head');
+    var ttl = App.el('b', '', 'صفحة ' + ar(p));
+    head.appendChild(ttl);
+    var cnt = App.el('span', '');
+    head.appendChild(cnt);
+    w.appendChild(head);
+
+    var paper = App.el('div', 'tm-paper');
+    var box = App.el('div', 'tm-page');
+    paper.appendChild(box);
+    w.appendChild(paper);
+
+    var foot = App.el('div', '');
+    w.appendChild(foot);
+
+    var total = 0, shown = 0, hit = 0;
+
+    function tally() {
+      cnt.textContent = shown + ' من ' + total + ' كُشِف';
+      cnt.textContent = ar(shown) + ' من ' + ar(total) + ' كُشِف';
+      if (shown >= total && total) finish();
+    }
+
+    function finish() {
+      foot.innerHTML = '';
+      var d = App.el('div', 'tm-done');
+      d.appendChild(App.el('b', '', 'تمّتِ الصفحة'));
+      d.appendChild(App.el('span', '',
+        'كَشفتَ ' + ar(total) + ' موضعًا. وما وقفتَ عنده طويلًا '
+        + 'أولى بإعادةِ تسميعه من غيرِه.'));
+      var row = App.el('div', 'tm-ask');
+      var ag = App.el('button', 'btn btn-ghost');
+      ag.type = 'button';
+      ag.textContent = 'اطمِسْها ثانيةً';
+      ag.onclick = function () { App.go('tams', { p: p }, true); };
+      row.appendChild(ag);
+      var nx = App.el('button', 'btn btn-pri');
+      nx.type = 'button';
+      nx.textContent = 'الصفحةُ التالية';
+      nx.onclick = function () {
+        App.go('tams', { p: Math.min(Q.TOTAL_PAGES, p + 1) }, true);
+      };
+      row.appendChild(nx);
+      d.appendChild(row);
+      var sm = App.el('button', 'btn btn-quiet btn-block');
+      sm.type = 'button';
+      sm.style.marginBlockStart = '10px';
+      sm.textContent = 'سمِّعْ هذه الصفحة';
+      sm.onclick = function () { App.go('tasmee', { p: p }); };
+      d.appendChild(sm);
+      foot.appendChild(d);
+    }
+
+    function paint() {
+      var L = App.Layout && App.Layout.page(p);
+      if (!L) {
+        box.textContent = '';
+        foot.innerHTML = '';
+        foot.appendChild(App.el('p', 'small',
+          'هذه الصفحةُ تَحتاج رسمَ المصحفِ المدَنيّ. افتحِ المصحفَ مرّةً '
+          + 'ليُحمَّل، ثمّ عُدْ.'));
+        return;
+      }
+      var holes = holesFor(L);
+      total = 0; shown = 0; hit = 0;
+      box.innerHTML = '';
+
+      L.l.forEach(function (ln, li) {
+        var row = App.el('div', 'tm-line'
+          + (ln.t === 'h' ? ' tm-head-l' : ''));
+        ln.w.forEach(function (ww, wi) {
+          var fam = '"' + App.Layout.fonts[ww[1]] + '"';
+          var ch = String.fromCodePoint(ww[0]);
+          if (!holes[li + ':' + wi]) {
+            var s = App.el('span');
+            s.style.fontFamily = fam;
+            s.textContent = ch;
+            row.appendChild(s);
+            return;
+          }
+          total++;
+          var b = App.el('button', 'tm-hole');
+          b.type = 'button';
+          b.setAttribute('aria-label', 'موضعٌ مطموس؛ المِسْ لتَكشفه');
+          b.onclick = function () {
+            if (b.classList.contains('tm-shown')) return;
+            b.classList.add('tm-shown');
+            b.style.fontFamily = fam;
+            b.textContent = ch;
+            b.setAttribute('aria-label', 'كُشِف');
+            shown++;
+            tally();
+            fitSoon();
+          };
+          row.appendChild(b);
+        });
+        box.appendChild(row);
+      });
+
+      tally();
+      fitSoon();
+    }
+
+    function fitSoon() {
+      requestAnimationFrame(function () {
+        fit(box);
+        requestAnimationFrame(function () { fit(box); });
+      });
+    }
+
+    /* الخطُّ يَنزل أوّلًا وإلّا كانت الرموزُ مربّعاتٍ فارغة */
+    if (App.QFont && App.QFont.enabled()) {
+      if (App.QFont.ready(p)) paint();
+      else {
+        box.textContent = '…';
+        App.QFont.forPage(p).then(function () { paint(); },
+                                  function () { paint(); });
+      }
+    } else { paint(); }
+
+    return w;
+  });
+
+}(window.App));
+
+/* ══ 96-08-jump.js ══ */
+/* ══ الوثبة — رقمُ الصفحةِ بابٌ ═════════════════════════════════════
+   قال صاحبُ التطبيق: مَن أتمّ وِردَه ثمّ أراد صفحةً قبلَه لَزِمه أن
+   يَرجع بالصفحاتِ واحدةً واحدةً حتى يَبلُغها، فإن كان قد جاوز عشرًا
+   عاد عشرَ لمسات. ولم يَكن في ذيلِ المصحفِ إلّا خطوتان: السابقةُ
+   والتالية.
+
+   فهذه صحيفةٌ تَفتحها لمسةُ الرقمِ في وسطِ الذيل. وليست حقلَ إدخالٍ
+   وكفى: أكثرُ ما يُراد منها مواضعُ معلومةٌ سلفًا — أوّلُ الوِردِ
+   وآخرُه، والعلامةُ الموضوعة، والصفحةُ التي قبلُ مباشرة — فتُعرَض
+   هذه بأسمائها، ويَبقى الرقمُ لمن أراد موضعًا بعيدًا. */
+(function (App) {
+  'use strict';
+
+  var Q = App.Quran, ar = App.ar;
+
+  var DONE = false;
+  function styleOnce() {
+    if (DONE) return;
+    DONE = true;
+    var st = document.createElement('style');
+    st.id = 'jp-css';
+    st.textContent = [
+      'html .jp-rows{display:flex;flex-direction:column;gap:8px;margin-block:10px}',
+      'html .jp-row{display:flex;align-items:center;gap:12px;width:100%;',
+      '  min-height:52px;padding:8px 14px;border-radius:var(--r-lg,14px);',
+      '  background:var(--surface,var(--paper));border:1px solid var(--hair-2);',
+      '  font:inherit;color:var(--ink);text-align:start;cursor:pointer}',
+      'html .jp-row:focus-visible{outline:2px solid var(--gold);outline-offset:2px}',
+      'html .jp-n{flex:none;min-width:2.6em;text-align:center;font-weight:800;',
+      '  color:var(--accent);font-size:17px}',
+      'html .jp-t{display:flex;flex-direction:column;gap:2px;min-width:0}',
+      'html .jp-t b{font-size:15px;font-weight:700}',
+      'html .jp-t span{font-size:12.5px;color:var(--ink-mut)}',
+      'html .jp-form{display:flex;gap:10px;align-items:stretch;margin-block-start:6px}',
+      'html .jp-form input{flex:1 1 auto;min-width:0;min-height:48px;',
+      '  padding:0 14px;border-radius:var(--r-pill,999px);',
+      '  border:1px solid var(--hair-2);background:var(--paper);',
+      '  color:var(--ink);font:inherit;font-size:16px;text-align:center}',
+      'html .jp-form .btn{flex:none;padding-inline:20px}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function place(p) {
+    try {
+      return 'سورة ' + Q.surahName(Q.surahOf(p)) + ' · الجزء ' + ar(Q.juzOf(p));
+    } catch (e) { return ''; }
+  }
+
+  /* صحيفةٌ تَعلو المصحفَ ولا تُبدِله: المصحفُ نفسُه صحيفة، فلو
+     كانت شاشةً لخرج القارئُ منه. */
+  App.screen('jump', function (params) {
+    styleOnce();
+    var cur = Math.max(1, Math.min(Q.TOTAL_PAGES, +(params && params.p) || 1));
+    var from = +(params && params.from) || 0;
+    var to = +(params && params.to) || 0;
+
+    var w = App.el('div', 'stack-lg');
+
+    /* ولا شريطَ عنوانٍ مصنوعًا باليد: لكلِّ شاشةٍ في التطبيقِ سهمُ
+       رجوعٍ في ترويستِه العليا، فشريطٌ ثانٍ يُعيد السهمَ ويُعيد
+       الاسم — وكان سهمي ثلاثةً وثلاثين في ثلاثةٍ وعشرين، دونَ
+       أدنى هدفِ لمسٍ بكثير. */
+
+    w.appendChild(App.el('h1', 'h1', 'إلى أيِّ صفحة؟'));
+
+    /* والصحيفةُ تَعلو المصحفَ فلا سهمَ للترويسةِ فيها: لها مَخرجُها
+       الظاهرُ في ذيلِها. فمَن فتحها ولم يُرِد وثبةً لم يُحبَس. */
+    var rows = App.el('div', 'jp-rows');
+
+    function row(n, title, note) {
+      if (!n || n < 1 || n > Q.TOTAL_PAGES || n === cur) return;
+      var b = App.el('button', 'jp-row');
+      b.type = 'button';
+      b.appendChild(App.el('span', 'jp-n', ar(n)));
+      var t = App.el('span', 'jp-t');
+      t.appendChild(App.el('b', '', title));
+      t.appendChild(App.el('span', '', note || place(n)));
+      b.appendChild(t);
+      b.setAttribute('aria-label', title + '، صفحة ' + ar(n));
+      b.onclick = function () {
+        App.back();
+        App.go('qpage', { p: n, from: from, to: to });
+      };
+      rows.appendChild(b);
+    }
+
+    row(cur - 1, 'الصفحةُ التي قبل');
+    if (from) {
+      row(from, 'أوّلُ الوِرد', place(from) + ' · ' + (to && to !== from
+        ? 'الوِردُ من ' + ar(from) + ' إلى ' + ar(to) : 'صفحةٌ واحدة'));
+      if (to && to !== from) row(to, 'آخرُ الوِرد');
+    }
+    var mk = App.Mark && App.Mark.get && App.Mark.get();
+    if (mk && mk.p) row(mk.p, 'حيث وضعتَ علامتك');
+    row(1, 'أوّلُ المصحف', 'الفاتحة');
+
+    if (rows.children.length) w.appendChild(rows);
+
+    /* ولمن أراد موضعًا بعيدًا: رقمُه */
+    var card = App.el('section', 'card');
+    card.appendChild(App.el('b', 'h3', 'أو اكتبْ رقمَ الصفحة'));
+    var f = App.el('div', 'jp-form');
+    var inp = App.el('input');
+    inp.type = 'number';
+    inp.min = '1';
+    inp.max = String(Q.TOTAL_PAGES);
+    inp.inputMode = 'numeric';
+    inp.placeholder = '١ – ' + ar(Q.TOTAL_PAGES);
+    inp.setAttribute('aria-label', 'رقمُ الصفحة');
+    f.appendChild(inp);
+    var go = App.el('button', 'btn btn-pri');
+    go.type = 'button';
+    go.textContent = 'اذهبْ';
+    function jump() {
+      var n = Math.round(+inp.value);
+      if (!(n >= 1 && n <= Q.TOTAL_PAGES)) {
+        App.toast('الصفحاتُ من ١ إلى ' + ar(Q.TOTAL_PAGES) + '.');
+        return;
+      }
+      App.back();
+      App.go('qpage', { p: n, from: from, to: to });
+    }
+    go.onclick = jump;
+    inp.onkeydown = function (e) { if (e.key === 'Enter') jump(); };
+    f.appendChild(go);
+    card.appendChild(f);
+    w.appendChild(card);
+
+    var shut = App.el('button', 'btn btn-quiet btn-block');
+    shut.type = 'button';
+    shut.style.marginBlockStart = '12px';
+    shut.textContent = 'أغلِقْ وابقَ في الصفحة';
+    shut.onclick = function () { App.back(); };
+    w.appendChild(shut);
+
+    return w;
+  }, { full: true });
+
+}(window.App));
+
+/* ══ 96-09-shart.js ══ */
+/* ══ شرطُ الانتقال — لا جديدَ حتى يُسمَّع القديم ════════════════════
+   هذا أصلُ الحَلَقةِ كلِّها: لا يُعطى الطالبُ وجهًا جديدًا حتى يُسمّع
+   وِردَ أمسِه على شيخِه. والتطبيقُ كان يَفتح «الجديد» كلَّ صباحٍ سواءٌ
+   سمّع أم لم يُسمّع، فيُراكم الطالبُ صفحاتٍ لم تُعرَض على لسانٍ قطّ،
+   ويَظنّ نفسَه حافظًا لعشرين صفحةً وهو لم يُسمِّع منها واحدة — ثمّ
+   يَنهار عند أوّلِ اختبار.
+
+   ولا يُمنَع: المنعُ يُخرِجه من التطبيقِ لا من عادتِه السيّئة. إنّما
+   يُقلَب الترتيب: يُنادى بالتسميعِ أوّلًا بلونِ العمل، ويَبقى الحفظُ
+   تحتَه بابًا هادئًا مفتوحًا لمن أصرّ. تذكيرٌ لا سدّ. */
+(function (App) {
+  'use strict';
+
+  var P = App.Plans, Q = App.Quran, ar = App.ar;
+
+  var DONE = false;
+  function styleOnce() {
+    if (DONE) return;
+    DONE = true;
+    var st = document.createElement('style');
+    st.id = 'sh-shart-css';
+    st.textContent = [
+      'html .sr-why{margin:12px 0 0;padding-block-start:11px;',
+      '  border-block-start:1px solid var(--hair-2);',
+      '  color:var(--ink-faint);font-size:12.5px;line-height:1.7}',
+      'html .sr-soft{margin-block-start:10px}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function sama() {
+    var s = App.state.sama;
+    return (s && typeof s === 'object') ? s : {};
+  }
+
+  /* آخرُ صفحةٍ بلغَها الحفظُ ولم تُعرَض على لسان */
+  function owing() {
+    var lead = null;
+    (App.state.plans || []).forEach(function (p) {
+      if (p.follows || p.bar || p.kind !== 'hifz') return;
+      if (!lead) lead = p;
+    });
+    if (!lead) return 0;
+    var got = lead.done || 0;
+    if (got < 1) return 0;
+    var last = Math.min(lead.from + got - 1, lead.to);
+    var lg = sama();
+    /* الأقدمُ أولى: يُرجَع من آخرِ ما حُفِظ إلى الوراءِ حتى خمسٍ،
+       فيُطلَب أقدمُ ما لم يُسمَّع منها لا آخرُها. */
+    var back = Math.max(lead.from, last - 4), i, want = 0;
+    for (i = back; i <= last; i++) if (!lg[i]) { want = i; break; }
+    return want;
+  }
+
+  App.on_('drawn', function (d) {
+    if (!d || d.name !== 'home') return;
+    styleOnce();
+    var nd = document.querySelector('#pane .nd');
+    if (!nd || nd.querySelector('.sr-why')) return;
+    /* ولا يُقلَب نداءٌ ليس حفظًا: مَن نداؤه مراجعةٌ لا شرطَ عليه */
+    var verb = nd.querySelector('.nd-verb');
+    if (!verb || verb.textContent.indexOf('احفظْ') < 0) return;
+
+    var owe = owing();
+    if (!owe) return;
+
+    var go = nd.querySelector('.nd-go');
+    if (!go) return;
+
+    /* الفعلُ الأوّلُ يَصير التسميع، والحفظُ بابٌ هادئٌ تحتَه */
+    var say = App.el('button', 'btn btn-pri btn-block');
+    say.type = 'button';
+    say.textContent = 'سمِّعْ صفحة ' + ar(owe);
+    say.setAttribute('aria-label',
+      'سمِّعْ صفحة ' + ar(owe) + ' قبل أن تَحفظ جديدًا');
+    say.onclick = function () { App.go('tasmee', { p: owe }); };
+    go.parentNode.insertBefore(say, go);
+
+    go.classList.remove('btn-pri');
+    go.classList.add('btn-ghost', 'sr-soft');
+
+    var why = App.el('p', 'sr-why');
+    why.textContent = 'صفحة ' + ar(owe) + ' حَفِظتَها ولم تُسمِّعها بعد. '
+      + 'وما لم يُعرَض على لسانٍ لم يَثبُت — ولك أن تَحفظ الآن إن شئت.';
+    nd.appendChild(why);
+  });
+
+  App.Shart = { owing: owing };
+
+}(window.App));
+
+/* ══ 96-10-mirqat.js ══ */
+/* ══ مِرقاةُ الحفظ — الترديدُ والوصلُ والسَّرد ══════════════════════
+   التطبيقُ كان يَعرض الصفحةَ ويَقول «اقرأ»: دَلالةٌ على الموضعِ لا
+   قيادةٌ في العمل. وأهلُ الحَلَقاتِ لا يَحفظون هكذا، إنّما على
+   مِرقاةٍ معلومة: الآيةُ تُردَّد حتى تَثبُت، ثمّ تُوصَل بالتي قبلها
+   فيَلتئم السياق، فإذا تمّت خمسٌ سُرِدت جميعًا بلا توقّف.
+
+   وهذه الوحدةُ تَرقى بالطالبِ هذه الدَّرجاتِ درجةً درجة، ولا تَعُدّ
+   عنه: العدُّ بيدِه، لأنّ الترديدَ عملُه هو ولا يَعلم أحدٌ متى
+   ثَبَتت الآيةُ في صدرِه إلّا هو.
+
+   وقاعدةُ التطبيقِ محفوظة: لا يُلقَّن ولا يُستعجَل. الآيةُ معروضةٌ
+   كاملةً — هذا حفظٌ جديدٌ لا تسميع، والجديدُ يُقرَأ من المصحفِ
+   بالعين. وإنّما يُحجَب في السَّردِ وحدَه، فهو موضعُ الاختبار. */
+(function (App) {
+  'use strict';
+
+  var Q = App.Quran, ar = App.ar;
+  var BATCH = 5;              /* ما يُسرَد مجتمعًا */
+
+  var DONE = false;
+  function styleOnce() {
+    if (DONE) return;
+    DONE = true;
+    var st = document.createElement('style');
+    st.id = 'mq-css';
+    st.textContent = [
+      'html .mq{display:flex;flex-direction:column;gap:14px}',
+      'html .mq-pos{display:flex;align-items:center;gap:10px;',
+      '  font-size:13px;color:var(--ink-mut)}',
+      'html .mq-pos b{color:var(--ink)}',
+      'html .mq-bar{flex:1 1 auto;min-width:0;height:4px;border-radius:999px;',
+      '  background:var(--hair-2);overflow:hidden}',
+      'html .mq-bar i{display:block;height:100%;background:var(--gold)}',
+      'html .mq-paper{background:var(--paper);border-radius:var(--r-lg,14px);',
+      '  padding:20px 16px;',
+      '  box-shadow:0 0 0 1.5px color-mix(in srgb,var(--gold) 45%,transparent) inset,',
+      '    0 0 0 4px var(--paper) inset,',
+      '    0 0 0 5px color-mix(in srgb,var(--gold) 20%,transparent) inset}',
+      'html .mq-aya{font-family:var(--font-quran,"Amiri",serif);',
+      '  font-size:25px;line-height:2.25;color:var(--ink);text-align:center;',
+      '  margin:0}',
+      'html .mq-aya .mq-prev{color:var(--ink-mut)}',
+      'html .mq-no{display:block;margin-block-start:12px;font-size:12.5px;',
+      '  color:var(--ink-faint);font-family:inherit}',
+      /* عدّادُ الترديد: زرٌّ واحدٌ كبير، والعددُ فيه لا بجانبه */
+      'html .mq-rep{display:flex;align-items:center;justify-content:center;',
+      '  gap:14px;width:100%;min-height:62px;border-radius:var(--r-pill);',
+      '  background:var(--accent);color:var(--on-accent);border:0;',
+      '  font:inherit;font-size:17px;font-weight:700;cursor:pointer}',
+      'html .mq-rep:focus-visible{outline:3px solid var(--gold);outline-offset:3px}',
+      'html .mq-rep.is-full{background:var(--gold)}',
+      'html .mq-cnt{display:inline-flex;align-items:center;justify-content:center;',
+      '  min-width:34px;height:34px;border-radius:999px;',
+      '  background:color-mix(in srgb,#000 18%,transparent);font-size:16px}',
+      'html .mq-steps{display:flex;gap:10px}',
+      'html .mq-steps > .btn{flex:1 1 0;min-width:0}',
+      'html .mq-note{margin:0;color:var(--ink-faint);font-size:12.5px;',
+      '  line-height:1.8;text-align:center}',
+      'html .mq-hide{filter:blur(7px);user-select:none}',
+      'html .mq-done{text-align:center}',
+      'html .mq-done b{display:block;font-size:20px;color:var(--gold);',
+      '  margin-block-end:6px}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  App.screen('mirqat', function (params) {
+    styleOnce();
+    var p = Math.max(1, Math.min(Q.TOTAL_PAGES, +(params && params.p) || 1));
+    var vs = Q.page(p) || [];
+    var w = App.el('div', 'screen mq');
+
+    /* ولا شريطَ عنوانٍ مصنوعًا باليد: لكلِّ شاشةٍ في التطبيقِ سهمُ
+       رجوعٍ في ترويستِه العليا، فشريطٌ ثانٍ يُعيد السهمَ ويُعيد
+       الاسم — وكان سهمي ثلاثةً وثلاثين في ثلاثةٍ وعشرين، دونَ
+       أدنى هدفِ لمسٍ بكثير. */
+
+    w.appendChild(App.el('h1', 'h1', 'مِرقاةُ الحفظ'));
+    if (!vs.length) {
+      w.appendChild(App.el('p', 'small', 'لا آياتِ في هذه الصفحة.'));
+      return w;
+    }
+
+    var pos = App.el('div', 'mq-pos');
+    var posT = App.el('b');
+    pos.appendChild(posT);
+    var pb = App.el('span', 'mq-bar');
+    var pbi = App.el('i');
+    pb.appendChild(pbi);
+    pos.appendChild(pb);
+    w.appendChild(pos);
+
+    var paper = App.el('div', 'mq-paper');
+    var aya = App.el('p', 'mq-aya');
+    paper.appendChild(aya);
+    w.appendChild(paper);
+
+    var rep = App.el('button', 'mq-rep');
+    rep.type = 'button';
+    w.appendChild(rep);
+
+    var steps = App.el('div', 'mq-steps');
+    w.appendChild(steps);
+
+    var note = App.el('p', 'mq-note');
+    w.appendChild(note);
+
+    var i = 0;                    /* موضعُ الآية */
+    var reps = [];                /* ما رُدّد لكلِّ آية */
+    var mode = 'rep';             /* rep · join · recite · done */
+    var hidden = false;
+
+    function count() { return reps[i] || 0; }
+
+    function text(v) { return v.t || ''; }
+
+    function paint() {
+      posT.textContent = mode === 'recite'
+        ? 'سَرْدُ المجموعة'
+        : 'الآية ' + ar(i + 1) + ' من ' + ar(vs.length);
+      pbi.style.width = Math.round((i + (mode === 'rep' ? 0 : 1))
+        / vs.length * 100) + '%';
+
+      aya.innerHTML = '';
+      aya.classList.toggle('mq-hide', hidden);
+
+      if (mode === 'recite') {
+        var lo = Math.max(0, i - BATCH + 1);
+        var k;
+        for (k = lo; k <= i; k++) {
+          var sp = App.el('span');
+          sp.textContent = text(vs[k]) + ' ';
+          aya.appendChild(sp);
+        }
+        aya.appendChild(App.el('span', 'mq-no',
+          Q.name(vs[lo].s) + ' ' + ar(vs[lo].a) + ' – ' + ar(vs[i].a)));
+      } else if (mode === 'join' && i > 0) {
+        var pv = App.el('span', 'mq-prev');
+        pv.textContent = text(vs[i - 1]) + ' ';
+        aya.appendChild(pv);
+        var cu = App.el('span');
+        cu.textContent = text(vs[i]);
+        aya.appendChild(cu);
+        aya.appendChild(App.el('span', 'mq-no',
+          Q.name(vs[i].s) + ' ' + ar(vs[i - 1].a) + ' – ' + ar(vs[i].a)));
+      } else {
+        aya.textContent = text(vs[i]);
+        aya.appendChild(App.el('span', 'mq-no',
+          Q.name(vs[i].s) + ' ' + ar(vs[i].a)));
+      }
+
+      rep.hidden = (mode !== 'rep');
+      rep.className = 'mq-rep' + (count() >= 3 ? ' is-full' : '');
+      rep.innerHTML = '';
+      rep.appendChild(document.createTextNode('كرَّرتُها'));
+      var c = App.el('span', 'mq-cnt', ar(count()));
+      rep.appendChild(c);
+      rep.setAttribute('aria-label',
+        'كرَّرتُها؛ العددُ الآن ' + ar(count()));
+
+      steps.innerHTML = '';
+      note.textContent = '';
+
+      if (mode === 'rep') {
+        if (i > 0) steps.appendChild(btn('صِلْ بما قبلها', 'btn-ghost', function () {
+          mode = 'join'; hidden = false; paint();
+        }));
+        steps.appendChild(btn(i + 1 < vs.length ? 'الآيةُ التالية' : 'تمّتِ الصفحة',
+          count() >= 3 ? 'btn-pri' : 'btn-quiet', next));
+        note.textContent = count() >= 3
+          ? 'إذا اطمأننتَ إليها فانتقل.'
+          : 'ردِّدْها حتى تَجريَ على لسانك بلا نظر. والعدُّ إليك.';
+      } else if (mode === 'join') {
+        steps.appendChild(btn(hidden ? 'أظهِرْها' : 'اسْتُرْها وجَرِّبْ',
+          'btn-ghost', function () { hidden = !hidden; paint(); }));
+        steps.appendChild(btn('رجَعتُ إلى الترديد', 'btn-quiet', function () {
+          mode = 'rep'; hidden = false; paint();
+        }));
+        steps.appendChild(btn(i + 1 < vs.length ? 'التالية' : 'تمّتِ الصفحة',
+          'btn-pri', next));
+        note.textContent = 'اقرأ الآيتَين موصولتَين، فالحفظُ يَنقطع '
+          + 'عند مَفاصلِ الآياتِ لا في وسطها.';
+      } else if (mode === 'recite') {
+        steps.appendChild(btn(hidden ? 'أظهِرْها' : 'اسْتُرْها واسرُدْ',
+          'btn-ghost', function () { hidden = !hidden; paint(); }));
+        steps.appendChild(btn('سرَدتُها', 'btn-pri', function () {
+          hidden = false;
+          if (i + 1 >= vs.length) { finish(); return; }
+          i++; mode = 'rep'; paint();
+        }));
+        note.textContent = 'اسرُدِ الخمسَ متّصلةً بلا توقّف. '
+          + 'وما انقطعتَ عنده فهو موضعُ عملِك غدًا.';
+      }
+    }
+
+    function btn(label, kind, fn) {
+      var b = App.el('button', 'btn ' + kind);
+      b.type = 'button';
+      b.textContent = label;
+      b.onclick = fn;
+      return b;
+    }
+
+    function next() {
+      hidden = false;
+      /* كلُّ خمسٍ تُسرَد مجتمعة، وكذلك آخرُ الصفحةِ ولو لم تَتمّ خمسًا */
+      var nth = (i + 1) % BATCH === 0;
+      if (nth || i + 1 >= vs.length) { mode = 'recite'; paint(); return; }
+      i++; mode = 'rep'; paint();
+    }
+
+    function finish() {
+      mode = 'done';
+      posT.textContent = 'تمّتِ الصفحة';
+      pbi.style.width = '100%';
+      paper.innerHTML = '';
+      var d = App.el('div', 'mq-done');
+      d.appendChild(App.el('b', '', 'تمّتْ صفحة ' + ar(p)));
+      d.appendChild(App.el('p', 'small',
+        'رَقِيتَ آياتِها ترديدًا ووصلًا وسَردًا. وأثبتُ ما يَكون '
+        + 'الحفظُ إذا عُرِض على لسانٍ — فسمِّعْها الآن أو غدًا.'));
+      paper.appendChild(d);
+      rep.hidden = true;
+      steps.innerHTML = '';
+      steps.appendChild(btn('سمِّعْ هذه الصفحة', 'btn-pri', function () {
+        App.go('tasmee', { p: p });
+      }));
+      steps.appendChild(btn('إلى الصفحة', 'btn-quiet', function () {
+        App.go('qpage', { p: p });
+      }));
+      note.textContent = '';
+    }
+
+    rep.onclick = function () {
+      reps[i] = count() + 1;
+      paint();
+    };
+
+    paint();
+    return w;
+  });
+
+  /* ── بابُها: أدواتُ الصفحة، حيث تَنزل طرائقُ العملِ عليها ── */
+  App.on_('qpage', function (d) {
+    if (!d || !d.slot) return;
+    styleOnce();
+    var b = App.el('button', 'btn btn-ghost btn-block mq-entry');
+    b.type = 'button';
+    b.textContent = 'مِرقاةُ الحفظ — ردِّدْ وصِلْ واسرُدْ';
+    b.onclick = function () { App.go('mirqat', { p: d.p }); };
+    d.slot.appendChild(b);
+  });
+
+}(window.App));
+
+/* ══ 96-11-sard.js ══ */
+/* ══ يومُ السَّرد — جزءٌ متّصلٌ في الأسبوع ══════════════════════════
+   «البعيد» يُعطي صفحةً أو صفحتَين في اليوم، وهذا يَحفظ المادّةَ ولا
+   يَبني المَلَكة: الحافظُ لا يَثبت حفظُه حتى يَسرُد سَردًا متّصلًا —
+   جزءًا في جلسةٍ بلا توقّفٍ ولا مصحفٍ بين يدَيه. ومَن راجع صفحةً
+   صفحةً عامًا كاملًا ثمّ طُلب منه جزءٌ متّصلٌ تعثّر، لأنّه لم يَصِلْ
+   طرفَيه قطّ.
+
+   فيومٌ واحدٌ في الأسبوع يُدعى إلى السَّرد، ولا يُزاد على وِردِه
+   شيء: هو بدلٌ من تفريقِ ذلك اليومِ لا زيادةٌ عليه. ويُختار الجزءُ
+   بأطولِ عهدٍ بالتسميع، فيَدور عليها جميعًا ولا يُهمَل منها جزء.
+
+   وهو دعوةٌ لا تكليف: مَن تَركه لم يَنكسر له شيء. */
+(function (App) {
+  'use strict';
+
+  var Q = App.Quran, ar = App.ar;
+  var DAY = 5;                 /* الجمعة: يومُ فراغِ أكثرِ الناس */
+
+  var DONE = false;
+  function styleOnce() {
+    if (DONE) return;
+    DONE = true;
+    var st = document.createElement('style');
+    st.id = 'sd-css';
+    st.textContent = [
+      'html .sd{position:relative;overflow:hidden;text-align:center;',
+      '  padding-block-start:20px}',
+      'html .sd::before{content:"";position:absolute;inset-block-start:0;',
+      '  inset-inline:0;height:3px;background:var(--accent)}',
+      'html .sd-k{margin:0 0 4px;font-size:12.5px;color:var(--ink-mut);',
+      '  letter-spacing:.02em}',
+      'html .sd-t{display:block;font-size:23px;font-weight:700;',
+      '  color:var(--ink);line-height:1.4}',
+      'html .sd-s{margin:4px 0 0;color:var(--ink-mut);font-size:13.5px}',
+      'html .sd-go{margin-block-start:14px}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function sama() {
+    var s = App.state.sama;
+    return (s && typeof s === 'object') ? s : {};
+  }
+
+  /* الأجزاءُ التي بَلغها حفظُه، وأطولُها عهدًا بالتسميعِ أوّلًا */
+  function pickJuz() {
+    var covered = {};
+    (App.state.plans || []).forEach(function (p) {
+      if (p.follows || p.bar) return;
+      var end = Math.min(p.from + (p.done || 0) - 1, p.to), i;
+      for (i = p.from; i <= end; i++) covered[i] = 1;
+    });
+
+    var lg = sama(), best = 0, bestScore = -1, j;
+    for (j = 1; j <= 30; j++) {
+      var a = Q.juzStart(j), b = Q.juzEnd(j), have = 0, last = '', k;
+      for (k = a; k <= b; k++) {
+        if (covered[k]) have++;
+        if (lg[k] && lg[k] > last) last = lg[k];
+      }
+      /* لا يُسرَد جزءٌ لم يُحفَظ أكثرُه: السَّردُ تثبيتٌ لا حفظ */
+      if (have < (b - a + 1) * 0.6) continue;
+      /* أطولُ عهدًا أولى؛ ومَن لم يُسمَّع قطّ أولى من كلِّ مُسمَّع */
+      var score = last ? (new Date().getTime()
+        - new Date(last + 'T12:00:00').getTime()) / 86400000 : 9999;
+      if (score > bestScore) { bestScore = score; best = j; }
+    }
+    return best ? { j: best, days: Math.round(bestScore) } : null;
+  }
+
+  function isDay() {
+    return new Date().getDay() === DAY;
+  }
+
+  App.on_('drawn', function (d) {
+    if (!d || d.name !== 'home') return;
+    styleOnce();
+    setTimeout(hang, 0);
+  });
+
+  function hang() {
+    var pane = document.getElementById('pane');
+    if (!pane || pane.querySelector('.sd')) return;
+    if (!isDay()) return;
+    var pick = pickJuz();
+    if (!pick) return;
+
+    var card = App.el('section', 'card sd');
+    card.appendChild(App.el('p', 'sd-k', 'اليومَ سَرْد'));
+    card.appendChild(App.el('b', 'sd-t', 'الجزء ' + ar(pick.j) + ' متّصلًا'));
+    card.appendChild(App.el('p', 'sd-s', pick.days > 900
+      ? 'لم تُسمِّعْ منه شيئًا بعد'
+      : 'آخرُ عهدٍ به قبل ' + (pick.days < 1 ? 'اليوم'
+        : pick.days === 1 ? 'يوم'
+        : pick.days === 2 ? 'يومَين'
+        : pick.days <= 10 ? ar(pick.days) + ' أيّام'
+        : ar(pick.days) + ' يومًا')));
+
+    var go = App.el('button', 'btn btn-pri btn-block sd-go');
+    go.type = 'button';
+    go.textContent = 'ابدأِ السَّرد';
+    go.setAttribute('aria-label',
+      'اسرُدِ الجزءَ ' + ar(pick.j) + ' متّصلًا بلا توقّف');
+    go.onclick = function () {
+      var a = Q.juzStart(pick.j), b = Q.juzEnd(pick.j);
+      App.go('tasmee', { p: a, from: a, to: b });
+    };
+    card.appendChild(go);
+
+    card.appendChild(App.el('p', 'sd-s',
+      'بلا توقّفٍ ولا نظرٍ في المصحف. وما انقطعتَ عنده يُكتَب في أخطائك.'));
+
+    /* تحتَ نداءِ اليومِ لا فوقَه: الوِردُ أوّلًا، والسَّردُ بدلُ
+       تفريقِ البعيدِ في هذا اليومِ وحدَه. */
+    var nd = pane.querySelector('.nd');
+    if (nd && nd.nextSibling) nd.parentNode.insertBefore(card, nd.nextSibling);
+    else if (nd) nd.parentNode.appendChild(card);
+    else pane.appendChild(card);
+  }
+
+  App.Sard = { pick: pickJuz, day: DAY };
+
+}(window.App));
+
+/* ══ 96-12-khatma.js ══ */
+/* ══ الختمة — وِردُ تلاوةٍ له أوّلٌ وآخر ════════════════════════════
+   التلاوةُ في التطبيقِ كانت منهجًا كسائرِ المناهج: صفحاتٌ في اليوم
+   تَمضي بلا أفق. والقارئُ لا يُريد ذلك: يُريد **ختمة** — يُقال له
+   متى يَختم، ويَرى كم بَقي، ويُبشَّر إذا تمّت، ثمّ يَبدأ أخرى.
+
+   والفرقُ ليس في المحرّك: هو منهجُ تلاوةٍ من الصفحةِ الأولى إلى
+   الأخيرةِ بمقدارٍ في اليوم — والمحرّكُ يَحسبه منذ اليوم. الفرقُ في
+   أربعةِ أشياءَ لم تَكن:
+
+     ١ · يُبنى بالمدّةِ أو بالمقدار، لا بالصفحاتِ وحدَها: «أختم في
+         ثلاثين يومًا» أو «أقرأ جزءًا كلَّ يوم» — وكلٌّ منهما يُعطي
+         الآخر.
+     ٢ · يُقال الوِردُ بالسورةِ والآيةِ لا بالصفحاتِ وحدَها: «من
+         الفاتحةِ ١ إلى البقرةِ ١٤١» — فهكذا يَعرف القارئُ موضعَه.
+     ٣ · «أتممتُ القراءة» لا يَنتظر الغد: مَن قرأ وِردَين في يومٍ
+         فله ذلك، والعبرةُ بما قُرئ لا بعددِ الأيّام.
+     ٤ · ولها خِتام: تُعلَن، ويُفتَح دعاءُ الختم، وتُبدأ أخرى.
+
+   وتُبنى على منهجِ التلاوةِ القائمِ لا بجانبِه: وحدةٌ واحدةٌ للشيءِ
+   الواحد. */
+(function (App) {
+  'use strict';
+
+  var P = App.Plans, Q = App.Quran, ar = App.ar;
+  var PAGES = 604;
+
+  /* مقاديرُ معلومةٌ عند القُرّاء، وبإزائها صفحات */
+  var AMOUNT = [
+    { k: 'juz2',  t: 'جزءان',    n: 40, d: 'يُختَم في خمسةَ عشرَ يومًا' },
+    { k: 'juz',   t: 'جزء',      n: 20, d: 'يُختَم في شهر' },
+    { k: 'hizb',  t: 'حزب',      n: 10, d: 'يُختَم في شهرَين' },
+    { k: 'rub',   t: 'ربعُ حزب', n: 5,  d: 'يُختَم في نحوِ أربعةِ أشهر' },
+    { k: 'page2', t: 'صفحتان',   n: 2,  d: 'يُختَم في نحوِ عشرةِ أشهر' }
+  ];
+
+  var START = [
+    { k: 'top', t: 'بدايةُ المصحف', p: 1 },
+    { k: 'juz', t: 'جزءٌ أختاره',   p: 0 }
+  ];
+
+  var DONE = false;
+  function styleOnce() {
+    if (DONE) return;
+    DONE = true;
+    var st = document.createElement('style');
+    st.id = 'kh-css';
+    st.textContent = [
+      'html .kh-card{text-align:center}',
+      'html .kh-k{margin:0 0 10px;font-size:12.5px;color:var(--ink-mut)}',
+      'html .kh-row{display:flex;align-items:baseline;justify-content:space-between;',
+      '  gap:10px;padding-block:9px;border-block-start:1px solid var(--hair-2);',
+      '  text-align:start}',
+      'html .kh-row:first-of-type{border-block-start:0}',
+      'html .kh-row b{font-size:15px;color:var(--ink);font-weight:700}',
+      'html .kh-row span{font-size:13px;color:var(--ink-mut);white-space:nowrap}',
+      'html .kh-acts{display:flex;gap:10px;margin-block-start:14px}',
+      'html .kh-acts > .btn{flex:1 1 0;min-width:0}',
+      'html .kh-bar{height:6px;border-radius:999px;background:var(--hair-2);',
+      '  overflow:hidden;margin-block:12px 6px}',
+      'html .kh-bar i{display:block;height:100%;background:var(--accent)}',
+      'html .kh-foot{display:flex;justify-content:space-between;gap:10px;',
+      '  font-size:12.5px;color:var(--ink-faint)}',
+      'html .kh-opts{display:flex;flex-wrap:wrap;gap:8px;margin-block:8px 2px}',
+      'html .kh-opt{min-height:44px;padding:8px 14px;border-radius:var(--r-pill);',
+      '  border:1px solid var(--hair-2);background:var(--paper);color:var(--ink);',
+      '  font:inherit;font-size:14px;cursor:pointer}',
+      'html .kh-opt.on{background:var(--accent);color:var(--on-accent);',
+      '  border-color:var(--accent);font-weight:700}',
+      'html .kh-opt:focus-visible{outline:2px solid var(--gold);outline-offset:2px}',
+      'html .kh-num{display:flex;align-items:center;gap:12px;',
+      '  justify-content:center;margin-block:10px}',
+      'html .kh-num button{width:48px;height:48px;border-radius:999px;',
+      '  border:1px solid var(--hair-2);background:var(--paper);color:var(--ink);',
+      '  font:inherit;font-size:21px;cursor:pointer}',
+      'html .kh-num b{min-width:7.5em;text-align:center;font-size:18px}',
+      'html .kh-end{text-align:center}',
+      'html .kh-end b{display:block;font-size:24px;color:var(--gold);',
+      '  margin-block-end:8px}',
+      'html .kh-dua{font-family:var(--font-quran,"Amiri",serif);font-size:18px;',
+      '  line-height:2.1;color:var(--ink);text-align:center;margin:12px 0 0}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  /* ── المنهجُ القائم ─────────────────────────────────────────── */
+  function plan() {
+    var out = null;
+    (App.state.plans || []).forEach(function (p) {
+      if (p.kind === 'tilawa' && !p.follows && !p.bar && !out) out = p;
+    });
+    return out;
+  }
+
+  /* موضعُ القارئِ الآن وما يَليه من وِرد */
+  function wird(p) {
+    var got = p.done || 0;
+    var from = p.from + got;
+    if (from > p.to) return null;
+    var to = Math.min(p.to, from + (p.rate || 1) - 1);
+    return { from: from, to: to, n: to - from + 1 };
+  }
+
+  function edge(pg, last) {
+    var vs = Q.page(pg) || [];
+    if (!vs.length) return null;
+    var v = last ? vs[vs.length - 1] : vs[0];
+    return { s: v.s, a: v.a, name: Q.name(v.s), p: pg };
+  }
+
+  function sideRow(label, e) {
+    var r = App.el('div', 'kh-row');
+    var t = App.el('b', '', label + 'سورة ' + e.name + ' — آية ' + ar(e.a));
+    r.appendChild(t);
+    r.appendChild(App.el('span', '', 'صفحة ' + ar(e.p)));
+    return r;
+  }
+
+  /* ── الشاشة ─────────────────────────────────────────────────── */
+  App.screen('khatma', function () {
+    styleOnce();
+    var w = App.el('div', 'stack-lg');
+
+    /* ولا شريطَ عنوانٍ مصنوعًا باليد: لكلِّ شاشةٍ في التطبيقِ سهمُ
+       رجوعٍ في ترويستِه العليا، فشريطٌ ثانٍ يُعيد السهمَ ويُعيد
+       الاسم — وكان سهمي ثلاثةً وثلاثين في ثلاثةٍ وعشرين، دونَ
+       أدنى هدفِ لمسٍ بكثير. */
+
+    w.appendChild(App.el('h1', 'h1', 'ختمتي'));
+    var body = App.el('div', 'stack-lg');
+    w.appendChild(body);
+    paint();
+    return w;
+
+    function paint() {
+      body.innerHTML = '';
+      var p = plan();
+      if (!p) { setup(); return; }
+      var r = wird(p);
+      if (!r) { finished(p); return; }
+      current(p, r);
+    }
+
+    /* ── وِردُ اليوم ─────────────────────────────────────────── */
+    function current(p, r) {
+      var card = App.el('section', 'card kh-card');
+      card.appendChild(App.el('p', 'kh-k', 'من قوله تعالى'));
+
+      var a = edge(r.from, false), b = edge(r.to, true);
+      if (a) card.appendChild(sideRow('', a));
+      if (b) card.appendChild(sideRow('إلى ', b));
+
+      var acts = App.el('div', 'kh-acts');
+      var read = App.el('button', 'btn btn-pri');
+      read.type = 'button';
+      read.textContent = 'اقرأِ الوِرد';
+      read.onclick = function () {
+        App.go('qpage', { p: r.from, from: r.from, to: r.to });
+      };
+      acts.appendChild(read);
+
+      var fin = App.el('button', 'btn btn-ghost');
+      fin.type = 'button';
+      fin.textContent = 'أتممتُ القراءة';
+      fin.setAttribute('aria-label',
+        'أتممتُ وِردَ اليوم؛ انتقلْ إلى الذي بعدَه');
+      fin.onclick = function () {
+        /* ولا يُنتظَر الغد: مَن قرأ وِردَين في يومٍ فله ذلك */
+        P.markDone(p, r.n);
+        App.toast('تَقبَّل اللهُ. وهذا وِردُك الذي يَليه.');
+        paint();
+      };
+      acts.appendChild(fin);
+      card.appendChild(acts);
+      body.appendChild(card);
+
+      /* ── ما مضى وما بَقي ── */
+      var tot = p.to - p.from + 1;
+      var got = p.done || 0;
+      var rate = p.rate || 1;
+      var box = App.el('section', 'card');
+      box.appendChild(App.el('b', 'h3', 'الختمةُ الحاليّة'));
+      var pb = App.el('div', 'kh-bar');
+      var fi = App.el('i');
+      fi.style.width = Math.max(1, Math.round(got / tot * 100)) + '%';
+      pb.appendChild(fi);
+      box.appendChild(pb);
+      var ft = App.el('div', 'kh-foot');
+      ft.appendChild(App.el('span', '',
+        'الأورادُ السابقة: ' + ar(Math.floor(got / rate))));
+      ft.appendChild(App.el('span', '',
+        'القادمة: ' + ar(Math.ceil((tot - got) / rate) - 1)));
+      box.appendChild(ft);
+      box.setAttribute('aria-label',
+        'أتممتَ ' + ar(got) + ' من ' + ar(tot) + ' صفحة');
+
+      var again = App.el('button', 'btn btn-quiet btn-block');
+      again.type = 'button';
+      again.style.marginBlockStart = '12px';
+      again.textContent = 'ابدأْ ختمةً جديدة';
+      again.onclick = function () { P.remove(p.id); paint(); };
+      box.appendChild(again);
+      body.appendChild(box);
+    }
+
+    /* ── الخِتام ─────────────────────────────────────────────── */
+    function finished(p) {
+      var card = App.el('section', 'card kh-end');
+      card.appendChild(App.el('b', '', 'تمّتِ الختمة'));
+      card.appendChild(App.el('p', 'small',
+        'خَتَمتَ ' + ar(p.to - p.from + 1) + ' صفحة. '
+        + 'وكان رسولُ اللهِ ﷺ إذا ختم القرآنَ دعا.'));
+      card.appendChild(App.el('p', 'kh-dua',
+        'اللّهمَّ ارحَمْني بالقرآن، واجعَلْه لي إمامًا ونورًا وهدًى '
+        + 'ورحمة. اللّهمَّ ذكِّرْني منه ما نُسِّيت، وعلِّمْني منه ما '
+        + 'جَهِلت، وارزُقْني تلاوتَه آناءَ الليلِ وأطرافَ النهار، '
+        + 'واجعَلْه لي حُجّةً يا ربَّ العالمين.'));
+      var go = App.el('button', 'btn btn-pri btn-block');
+      go.type = 'button';
+      go.style.marginBlockStart = '16px';
+      go.textContent = 'ابدأْ ختمةً جديدة';
+      go.onclick = function () { P.remove(p.id); paint(); };
+      card.appendChild(go);
+      body.appendChild(card);
+    }
+
+    /* ── البناء ─────────────────────────────────────────────── */
+    function setup() {
+      var pick = { start: START[0], juz: 1, amount: AMOUNT[1], days: 30 };
+
+      var c1 = App.el('section', 'card');
+      c1.appendChild(App.el('b', 'h3', 'من أين تَبدأ؟'));
+      var o1 = App.el('div', 'kh-opts');
+      START.forEach(function (s) {
+        var b = App.el('button', 'kh-opt' + (s === pick.start ? ' on' : ''));
+        b.type = 'button';
+        b.textContent = s.t;
+        b.onclick = function () {
+          pick.start = s;
+          [].forEach.call(o1.children, function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          jz.hidden = (s.k !== 'juz');
+          recount();
+        };
+        o1.appendChild(b);
+      });
+      c1.appendChild(o1);
+
+      var jz = App.el('div', 'kh-num');
+      jz.hidden = true;
+      var jd = App.el('button'); jd.type = 'button'; jd.textContent = '−';
+      jd.setAttribute('aria-label', 'جزءٌ أقلّ');
+      var jv = App.el('b', '', 'الجزء ' + ar(pick.juz));
+      var ju = App.el('button'); ju.type = 'button'; ju.textContent = '+';
+      ju.setAttribute('aria-label', 'جزءٌ أكثر');
+      jd.onclick = function () {
+        pick.juz = Math.max(1, pick.juz - 1);
+        jv.textContent = 'الجزء ' + ar(pick.juz); recount();
+      };
+      ju.onclick = function () {
+        pick.juz = Math.min(30, pick.juz + 1);
+        jv.textContent = 'الجزء ' + ar(pick.juz); recount();
+      };
+      jz.appendChild(jd); jz.appendChild(jv); jz.appendChild(ju);
+      c1.appendChild(jz);
+      body.appendChild(c1);
+
+      var c2 = App.el('section', 'card');
+      c2.appendChild(App.el('b', 'h3', 'كم تَقرأ في اليوم؟'));
+      var o2 = App.el('div', 'kh-opts');
+      AMOUNT.forEach(function (m) {
+        var b = App.el('button', 'kh-opt' + (m === pick.amount ? ' on' : ''));
+        b.type = 'button';
+        b.textContent = m.t;
+        b.onclick = function () {
+          pick.amount = m;
+          [].forEach.call(o2.children, function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          recount();
+        };
+        o2.appendChild(b);
+      });
+      c2.appendChild(o2);
+      var say = App.el('p', 'small');
+      c2.appendChild(say);
+      body.appendChild(c2);
+
+      var go = App.el('button', 'btn btn-pri btn-block');
+      go.type = 'button';
+      go.textContent = 'ابدأِ الختمة';
+      go.onclick = function () {
+        var from = pick.start.k === 'juz' ? Q.juzStart(pick.juz) : 1;
+        P.create({
+          kind: 'tilawa', scope: 'khatma',
+          from: from, to: PAGES,
+          rate: pick.amount.n,
+          days: [0, 1, 2, 3, 4, 5, 6],
+          title: 'ختمة — ' + pick.amount.t + ' في اليوم'
+        });
+        App.toast('بُدِئت ختمتُك. بارك اللهُ لك.');
+        paint();
+      };
+      body.appendChild(go);
+
+      recount();
+
+      function recount() {
+        var from = pick.start.k === 'juz' ? Q.juzStart(pick.juz) : 1;
+        var span = PAGES - from + 1;
+        var d = Math.ceil(span / pick.amount.n);
+        say.textContent = 'تَختم في ' + (d === 1 ? 'يومٍ واحد'
+          : d === 2 ? 'يومَين'
+          : d <= 10 ? ar(d) + ' أيّام'
+          : ar(d) + ' يومًا') + ' — ' + ar(span) + ' صفحة.';
+      }
+    }
+  });
+
+  /* ── بابُها: شاشةُ اليومِ والمصحف ─────────────────────────── */
+  App.on_('drawn', function (d) {
+    if (!d || d.name !== 'home') return;
+    styleOnce();
+    setTimeout(hang, 0);
+  });
+
+  function hang() {
+    var pane = document.getElementById('pane');
+    if (!pane || pane.querySelector('.kh-call')) return;
+    var p = plan();
+    if (!p) return;
+    var r = wird(p);
+    var b = App.el('button', 'btn btn-ghost btn-block kh-call');
+    b.type = 'button';
+    b.style.marginBlockStart = '10px';
+    b.textContent = r
+      ? 'ختمتي — صفحات ' + ar(r.from) + ' إلى ' + ar(r.to)
+      : 'تمّتْ ختمتُك';
+    b.onclick = function () { App.go('khatma'); };
+    var nd = pane.querySelector('.nd');
+    if (nd) nd.appendChild(b); else pane.appendChild(b);
+  }
+
+  App.Khatma = { plan: plan, wird: wird };
+
+}(window.App));
 </script>
 <script>
 /* الإقلاعُ آخرَ شيء: كلُّ الوحدات سجّلت شاشاتِها وتبويباتِها قبله. */
