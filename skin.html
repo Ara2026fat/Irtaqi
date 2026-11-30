@@ -3183,7 +3183,7 @@ html[data-mode="light"] .brandbar .appmark{
 <body>
 <main id="app" role="main"></main>
 <nav id="nav" aria-label="التنقّل الرئيس"></nav>
-<script>window.__BUILD={v:"1.73",at:"2026-11-29T22:39:00+03:00"};</script>
+<script>window.__BUILD={v:"1.74",at:"2026-11-30T17:38:40+03:00"};</script>
 <script>
 /* ══ 00-core.js ══ */
 /* ═══════════════════════════════════════════════════════════════════
@@ -17509,14 +17509,55 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     return bad + (a.length - i) + (b.length - j) <= 1;
   }
 
+  /* ══ البسملةُ: تُرى ولا تَحبِس ════════════════════════════════════
+     قال صاحبُ التطبيق: «بعضُ الصفحاتِ تَبدأ بالبسملة… وأحيانًا
+     يَتجاوزها بعضُ الإخوةِ فيَبدأون من أوّلِ آيةٍ في الصفحةِ فلا
+     يَستجيب لهم السردُ الصوتيّ».
+
+     وكان صادقًا، وعلّتُه في موضعَين متقابلَين:
+
+     ١) **الفاتحة**: بسملتُها آيةٌ من آياتها (١:١)، فهي في الانتظار.
+        فمَن بدأ بـ«الحمدُ لله» قُوبِل بـ«بِسْم» فلم يُطابِقْ، ووقفت
+        الصفحةُ عند الكلمةِ الأولى ولا تَبرح — والقارئُ يَسرُد
+        والشاشةُ بيضاء.
+
+     ٢) **سائرُ السور**: بسملتُها ليست آيةً من ‎Q.page‎، فهي مطبوعةٌ
+        في المصحفِ وليست في اللوح. فمَن تلاها لم يَرَ لها أثرًا.
+
+     فصارت ههنا كلماتٍ موسومةً بـ‎opt‎: تُرسَم في اللوحِ كما تُرسَم
+     في المصحف، ومَن تلاها انكشفت له، ومَن تَركها قُفزت عنه فمضتِ
+     الصفحة. ولا يُنقَض بهذا عهدُ «لا يَفتح عليك»: المقفوزُ بسملةٌ
+     لا آية، ويُرسَم باهتًا لا مقروءًا — فلا يُحسَب للقارئِ ما لم
+     يَقُلْ. */
+  var BSM = 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ';
+
   function pageWords(p) {
     var vs = Q.page(p) || [], out = [];
     vs.forEach(function (v, vi) {
+      /* بسملةٌ مطبوعةٌ قبل أوّلِ آيةٍ من سورةٍ مُستأنَفة — وبراءةُ
+         لا بسملةَ لها، والفاتحةُ بسملتُها آيتُها فلا تُكرَّر. */
+      if (v.a === 1 && v.s !== 1 && v.s !== 9) {
+        BSM.split(/\s+/).forEach(function (w, wi) {
+          out.push({ raw: w, n: norm(w), n2: norm2(w),
+                     vi: vi, first: wi === 0, v: v, opt: true });
+        });
+      }
+      var isFat = (v.s === 1 && v.a === 1);   /* بسملةُ الفاتحةِ آية */
       String(v.t).split(/\s+/).filter(Boolean).forEach(function (w, wi) {
-        out.push({ raw: w, n: norm(w), n2: norm2(w), vi: vi, first: wi === 0, v: v });
+        out.push({ raw: w, n: norm(w), n2: norm2(w),
+                   vi: vi, first: wi === 0, v: v, opt: isFat || undefined });
       });
     });
     return { words: out, verses: vs };
+  }
+
+  /* أسماءُ سورِ الصفحة — «أنا أقرأ في أيِّ سورة؟» سؤالٌ لا يَنبغي
+     أن يُسأل وفي اليدِ جوابُه. */
+  function pageTitle(p) {
+    var ss = (Q.pageSurahs && Q.pageSurahs(p)) || [];
+    var out = ss.map(function (s) { return s.name; });
+    if (!out.length) return '';
+    return out.length === 1 ? 'سورة ' + out[0] : out.join(' · ');
   }
 
   /* ── الشاشة ─────────────────────────────────────────────────── */
@@ -17540,9 +17581,11 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     ht.appendChild(App.el('h1', 'sa-t', 'اسرُدْ، والصفحةُ تَتبعك'));
     /* الفاصلةُ المنقوطةُ وسطَ السطرِ تُشبِه الصفرَ العربيَّ إذا جاورت
        رقمًا: «صفحة ١ · لا» تُقرَأ «صفحة ١٠ لا». فالشَّرطةُ أسلم. */
-    ht.appendChild(App.el('p', 'sa-sub', 'صفحة ' + ar(p)
-      + (toP > fromP ? ' من ' + ar(fromP) + '–' + ar(toP) : '')
-      + ' — لا تَتقدّم كلمةً حتّى تَقولها'));
+    /* اسمُ السورةِ قبلَ رقمِ الصفحة: «أنا أقرأ في أيِّ سورة؟» */
+    ht.appendChild(App.el('p', 'sa-sub', pageTitle(p) + ' — صفحة ' + ar(p)
+      + (toP > fromP ? ' من ' + ar(fromP) + '–' + ar(toP) : '')));
+    ht.appendChild(App.el('p', 'sa-sub sa-sub2',
+      'لا تَتقدّم كلمةً حتّى تَقولها'));
     h.appendChild(ht);
     var quit = App.el('button', 'btn btn-quiet btn-sm sa-quit');
     quit.type = 'button';
@@ -17658,6 +17701,15 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
 
     var ptr = 0, rec = null, running = false, spin = 0, startedAt = 0;
     var gotAny = false;
+    var skip = {};         /* بسملةٌ قُفزت: مَرَّت ولم تُتلَ */
+
+    /* المقفوزُ لا يُحسَب تلاوةً — والعدَدُ واحدٌ في سطرِ الحالِ
+       وفي العدّاد، فلا يُقال «طُوبِق ١٣» وتحتَه «٩ من ٢٩». */
+    function said() {
+      var n = 0, q;
+      for (q = 0; q < ptr; q++) if (!skip[q]) n++;
+      return n;
+    }
 
     /* ‎0‎ خبرٌ · ‎1‎ عطلٌ يَمنع · ‎2‎ تنبيهٌ لا يَمنع */
     function say(t, kind) {
@@ -17669,11 +17721,12 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     function paint() {
       var i;
       for (i = 0; i < spans.length; i++) {
-        spans[i].classList.toggle('sa-on', i < ptr);
+        spans[i].classList.toggle('sa-on', i < ptr && !skip[i]);
+        spans[i].classList.toggle('sa-skip', i < ptr && !!skip[i]);
         if (i < ptr) spans[i].removeAttribute('data-veil');
         else spans[i].setAttribute('data-veil', '1');
       }
-      pos.textContent = ar(ptr) + ' من ' + ar(words.length) + ' كلمة';
+      pos.textContent = ar(said()) + ' من ' + ar(words.length) + ' كلمة';
       /* الكلمةُ المنتظَرةُ تُقرَّب إلى العين، ولا يُكشَف عنها شيء */
       if (ptr < spans.length && running) {
         try { spans[ptr].scrollIntoView({ block: 'center', behavior: 'smooth' }); }
@@ -17691,7 +17744,7 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
       }
     }
 
-    function reset() { ptr = 0; base = 0; paint(); }
+    function reset() { ptr = 0; base = 0; skip = {}; paint(); }
     reset();
 
     /* ── المطابقة ────────────────────────────────────────────── */
@@ -17713,10 +17766,23 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
 
     function advance(heard) {
       var toks = norm(heard).split(' ').filter(Boolean);
-      var i = 0, j = base;
+      var i = 0, j = base, k, m;
       while (i < toks.length && j < words.length) {
-        if (near(toks[i], words[j].n) || near(toks[i], words[j].n2)) { j++; i++; }
-        else i++;          /* يُطرَح المسموعُ، ولا تُطرَح كلمةُ المصحف */
+        if (near(toks[i], words[j].n) || near(toks[i], words[j].n2)) {
+          skip[j] = false; j++; i++; continue;
+        }
+        /* البسملةُ المتروكة: تُقفَز إن طابَق المسموعُ ما بعدَها —
+           ولا تُقفَز بغيرِ شاهد، فلا تَمضي الصفحةُ بلا تلاوة. */
+        if (words[j].opt) {
+          k = j;
+          while (k < words.length && words[k].opt) k++;
+          if (k > j && k < words.length
+              && (near(toks[i], words[k].n) || near(toks[i], words[k].n2))) {
+            for (m = j; m < k; m++) skip[m] = true;
+            skip[k] = false; j = k + 1; i++; continue;
+          }
+        }
+        i++;               /* يُطرَح المسموعُ، ولا تُطرَح كلمةُ المصحف */
       }
       if (j !== ptr) { ptr = j; paint(); }
     }
@@ -17765,15 +17831,15 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
            كَثُر المسموعُ وبقي العددُ صفرًا فالعلّةُ في المطابقةِ
            وحدَها، ولا يَبقى للظنِّ موضع. */
         var tail = all.trim().split(/\s+/).slice(-28).join(' ');
-        if (ptr > before) say('طُوبِق ' + ar(ptr) + ' من ' + ar(words.length)
+        if (ptr > before) say('طُوبِق ' + ar(said()) + ' من ' + ar(words.length)
           + ' · سُمع: ' + tail, 0);
         else {
           /* ولا تُسمَّى الكلمةُ المنتظَرة. قال صاحبُ التطبيق:
              «ولا يَفتح عليّ، حتّى إذا أخطأتُ يَقف.» فالوقوفُ
              يُقال، والموضعُ يُعرَف من العدّاد، والكلمةُ تَبقى
              في سترها — وإلّا صارت الآلةُ تُلقّن. */
-          say('طُوبِق ' + ar(ptr) + ' من ' + ar(words.length)
-            + ' — واقفةٌ عند الكلمة ' + ar(ptr + 1)
+          say('طُوبِق ' + ar(said()) + ' من ' + ar(words.length)
+            + ' — واقفةٌ عند الكلمة ' + ar(said() + 1)
             + ' · سُمع: ' + tail, 2);
         }
       };
@@ -17875,6 +17941,7 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
       '.sa-quit{flex:0 0 auto;margin-block-start:2px}',
       '.sa-t{font-size:21px;margin:0}',
       '.sa-sub{font-size:12.5px;color:var(--ink-faint);margin:4px 0 0}',
+      '.sa-sub2{font-size:11.5px;margin-block-start:2px}',
       /* الصفحةُ بيضاء: الكلماتُ موجودةٌ بمواضعها وأحجامِها، وحبرُها
          شفّافٌ حتّى تُقال. فيَرى القارئُ أين هو من الصفحةِ ولا يَرى
          ما فيها — وهو عَونٌ على الموضعِ لا على اللفظ. */
@@ -17884,6 +17951,10 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
       '.sa-w{color:transparent;border-radius:4px;',
       '  background:var(--surface-2);box-shadow:0 0 0 2px var(--surface-2)}',
       '.sa-w.sa-on{color:var(--ink);background:none;box-shadow:none}',
+      /* البسملةُ المقفوزةُ: مَرَّت ولم تُتلَ، فلا تُلبَس حبرَ
+         المقروء. باهتةٌ مائلةٌ — تُرى ولا تُحسَب. */
+      '.sa-w.sa-skip{color:var(--ink-faint);background:none;',
+      '  box-shadow:none;font-style:normal;opacity:.55}',
       '@media (prefers-reduced-motion:no-preference){',
       '  .sa-w.sa-on{animation:sa-in .28s ease both}}',
       '@keyframes sa-in{from{opacity:0}}',
