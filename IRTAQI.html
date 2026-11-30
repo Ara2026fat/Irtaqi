@@ -3267,7 +3267,7 @@ html[data-mode="light"] .brandbar .appmark{
 <body>
 <main id="app" role="main"></main>
 <nav id="nav" aria-label="التنقّل الرئيس"></nav>
-<script>window.__BUILD={v:"1.75",at:"2026-11-30T20:23:02+03:00"};</script>
+<script>window.__BUILD={v:"1.76",at:"2026-11-30T21:59:22+03:00"};</script>
 <script>
 /* ══ 00-core.js ══ */
 /* ═══════════════════════════════════════════════════════════════════
@@ -26277,13 +26277,28 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     { k: 'juz',   t: 'جزء',      n: 20, d: 'يُختَم في شهر' },
     { k: 'hizb',  t: 'حزب',      n: 10, d: 'يُختَم في شهرَين' },
     { k: 'rub',   t: 'ربعُ حزب', n: 5,  d: 'يُختَم في نحوِ أربعةِ أشهر' },
-    { k: 'page2', t: 'صفحتان',   n: 2,  d: 'يُختَم في نحوِ عشرةِ أشهر' }
+    { k: 'page2', t: 'صفحتان',   n: 2,  d: 'يُختَم في نحوِ عشرةِ أشهر' },
+    /* ══ ومقدارٌ يُقدّره القارئُ بنفسه ═════════════════════════════
+       قال صاحبُ التطبيق: «الشهرُ الهجريُّ ثلاثون يومًا، فالناسُ
+       تَقرأ إحدى وعشرين صفحة — فما فيش إحدى وعشرون». وصدق: المقاديرُ
+       المعلومةُ تَقفز من عشرين إلى أربعين، وأربعةُ أخماسِ القُرّاءِ
+       بينهما. ومَن أراد ختمةً في شهرٍ هجريٍّ لم يَجد له مقدارًا،
+       فاضطُرّ إلى «جزء» وهو إحدى وثلاثون يومًا — يَفوته يوم. */
+    { k: 'free',  t: 'مخصّصة',   n: 0 }
   ];
 
   var START = [
     { k: 'top', t: 'بدايةُ المصحف', p: 1 },
     { k: 'juz', t: 'جزءٌ أختاره',   p: 0 }
   ];
+
+  /* «صفحةٌ» و«صفحتان» و«٢١ صفحة» — والعددُ يُثنّى ويُجمَع كما يَنبغي */
+  function pages(n) {
+    return n === 1 ? 'صفحةٌ واحدة'
+         : n === 2 ? 'صفحتان'
+         : n <= 10 ? ar(n) + ' صفحات'
+         : ar(n) + ' صفحة';
+  }
 
   var DONE = false;
   function styleOnce() {
@@ -26316,6 +26331,11 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
       'html .kh-opt:focus-visible{outline:2px solid var(--gold);outline-offset:2px}',
       'html .kh-num{display:flex;align-items:center;gap:12px;',
       '  justify-content:center;margin-block:10px}',
+      /* ‎hidden‎ سِمةٌ لا تَغلِب ‎display:flex‎ المكتوبَ بـ‎html .kh-num‎،
+         فكان مِقوَدُ الجزءِ ظاهرًا مع «بدايةُ المصحف» وهو لا يَعني
+         شيئًا هناك. وهي علّةُ ‎.nd-hush‎ نفسُها: صنفٌ يَفرض ‎display‎
+         فتَسقط السِّمة. */
+      'html .kh-num[hidden]{display:none}',
       'html .kh-num button{width:48px;height:48px;border-radius:999px;',
       '  border:1px solid var(--hair-2);background:var(--paper);color:var(--ink);',
       '  font:inherit;font-size:21px;cursor:pointer}',
@@ -26472,7 +26492,7 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
 
     /* ── البناء ─────────────────────────────────────────────── */
     function setup() {
-      var pick = { start: START[0], juz: 1, amount: AMOUNT[1], days: 30 };
+      var pick = { start: START[0], juz: 1, amount: AMOUNT[1], days: 30, free: 21 };
 
       var c1 = App.el('section', 'card');
       c1.appendChild(App.el('b', 'h3', 'من أين تَبدأ؟'));
@@ -26522,11 +26542,32 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
           pick.amount = m;
           [].forEach.call(o2.children, function (x) { x.classList.remove('on'); });
           b.classList.add('on');
+          fr.hidden = (m.k !== 'free');
           recount();
         };
         o2.appendChild(b);
       });
       c2.appendChild(o2);
+
+      /* ومِقوَدُه كمِقوَدِ الجزء: زائدٌ وناقصٌ وعددٌ بينهما */
+      var fr = App.el('div', 'kh-num');
+      fr.hidden = true;
+      var fd = App.el('button'); fd.type = 'button'; fd.textContent = '−';
+      fd.setAttribute('aria-label', 'صفحةٌ أقلّ');
+      var fv = App.el('b', '', pages(pick.free));
+      var fu = App.el('button'); fu.type = 'button'; fu.textContent = '+';
+      fu.setAttribute('aria-label', 'صفحةٌ أكثر');
+      fd.onclick = function () {
+        pick.free = Math.max(1, pick.free - 1);
+        fv.textContent = pages(pick.free); recount();
+      };
+      fu.onclick = function () {
+        pick.free = Math.min(PAGES, pick.free + 1);
+        fv.textContent = pages(pick.free); recount();
+      };
+      fr.appendChild(fd); fr.appendChild(fv); fr.appendChild(fu);
+      c2.appendChild(fr);
+
       var say = App.el('p', 'small');
       c2.appendChild(say);
       body.appendChild(c2);
@@ -26539,9 +26580,10 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
         P.create({
           kind: 'tilawa', scope: 'khatma',
           from: from, to: PAGES,
-          rate: pick.amount.n,
+          rate: rate(),
           days: [0, 1, 2, 3, 4, 5, 6],
-          title: 'ختمة — ' + pick.amount.t + ' في اليوم'
+          title: 'ختمة — ' + (pick.amount.k === 'free'
+            ? pages(pick.free) : pick.amount.t) + ' في اليوم'
         });
         App.toast('بُدِئت ختمتُك. بارك اللهُ لك.');
         paint();
@@ -26550,10 +26592,14 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
 
       recount();
 
+      function rate() {
+        return pick.amount.k === 'free' ? pick.free : pick.amount.n;
+      }
+
       function recount() {
         var from = pick.start.k === 'juz' ? Q.juzStart(pick.juz) : 1;
         var span = PAGES - from + 1;
-        var d = Math.ceil(span / pick.amount.n);
+        var d = Math.ceil(span / rate());
         say.textContent = 'تَختم في ' + (d === 1 ? 'يومٍ واحد'
           : d === 2 ? 'يومَين'
           : d <= 10 ? ar(d) + ' أيّام'
