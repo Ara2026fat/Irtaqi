@@ -2485,7 +2485,7 @@ body::after{
 /* صار الرقمُ زرًّا يَفتح الوثبة، فلزِمه هدفُ لمسٍ كاملٌ لا سطرُ
    نصّ: أربعةٌ وأربعون في أربعةٍ وأربعين. */
 .qp-n{
-  flex:0 0 auto; min-width:46px; min-height:44px;
+  flex:0 0 auto; min-width:46px; min-height:var(--tap);
   display:inline-flex; align-items:center; justify-content:center;
   padding:0 6px; border:0; background:none; cursor:pointer;
   font:inherit; font-size:15px; font-weight:700; color:var(--ink-mut);
@@ -2900,7 +2900,7 @@ html .wh-dots{ display:none }
 /* «إعدادُ الوِرد» كان بطاقةً بعرضِ الشاشةِ لفعلٍ يُقصَد في الشهرِ
    مرّة، فيُزاحم الوِردَ في وزنِه. فصار سطرًا يُقرأ ولا يُنادي. */
 html .wh-tune{
-  min-height:44px !important;
+  min-height:var(--tap) !important;
   background:none !important; box-shadow:none !important;
   color:var(--ink-mut) !important; font-size:14.5px !important;
   font-weight:600 !important;
@@ -3077,6 +3077,75 @@ html[data-mode="light"] .brandbar .appmark{
   .wh-mk,.t-dot,.wh-dot{ transition:none }
 }
 
+/* ══ طبقةُ الشاشاتِ القصيرة ═══════════════════════════════════════
+   قال صاحبُ التطبيق: «لا أحبُّ أن تكون شاشةُ الجوّالِ فيها نزولٌ
+   للأسفلِ طويلًا أو صعودٌ للأعلى». وشاشةُ «اليوم» صارت بطاقةً
+   واحدةً بعد أن رُفع عنها الازدواجُ وبابُ الإعداد — لكنّ صدرَ
+   الشاشةِ وحدَه (شعارٌ وتحيّة) يَأكل مئةً وثلاثين نقطة.
+
+   فعلى الشاشاتِ القصيرةِ وحدَها يُضَمّ الصدر: شعارٌ أصغرُ وتحيّةٌ
+   أقربُ إلى بطاقتها. ولا يُمَسّ شيءٌ على الشاشاتِ الواسعة، ولا
+   يُصغَّر حرفٌ من المتنِ ولا من الأزرار — فمَن كبّر خطَّ جهازِه
+   لحاجةٍ لا يُنقَض عليه اختيارُه ليَتّسع لنا الهواء. */
+@media (max-height:720px){
+  .brandbar{ padding-block:0 4px; margin-block-end:6px }
+  .brandbar .appmark{ padding:0 8px }
+  .brandbar .appmark img,.brandbar .appmark svg{ max-height:34px; width:auto }
+
+  /* التحيّةُ والتاريخُ سطرانِ متقاربان، بخطٍّ أصغرَ قليلًا — وهما
+     خبرٌ لا عمل، فيَضيقان قبل أن يَضيقَ ما يُعمَل به. */
+  .wh-head{ margin-block-end:8px; gap:0 }
+  .wh-head .h1{ font-size:19px }
+  .wh-head .wh-date{ font-size:12px; margin-block-start:0 }
+
+  /* بطاقةُ المواظبةِ سطرٌ واحد، فلا تُعطى حشوَ بطاقةٍ كاملة */
+  .t-keep-card{ padding-block:10px }
+  .t-keep-card .t-n{ font-size:24px }
+  .t-keep-card .t-dot{ transform:scale(.88) }
+
+  /* وبطاقةُ النداءِ تَحتفظ بأزرارها كاملةً ويَضيق ما حولَها */
+  .nd{ padding-block:14px }
+  .nd .nd-big{ margin-block-end:2px }
+}
+@media (max-height:690px){
+  .brandbar{ padding-block:0 2px; margin-block-end:4px }
+  .brandbar .appmark img,.brandbar .appmark svg{ max-height:28px }
+  .wh-head{ margin-block-end:6px }
+  .wh-head .h1{ font-size:17px }
+  .nd{ padding-block:11px }
+  .nd-go{ margin-block-start:11px }
+  .nd-then{ margin-block-start:9px; padding-block-start:7px }
+  .t-keep-card{ padding-block:8px }
+  .t-keep-card .t-n{ font-size:21px }
+}
+
+/* وعلى الشاشاتِ الضيّقةِ جدًّا يُؤثَر الفعلُ على الشرح: سطرُ
+   «ما لم يُعرَض على لسانٍ لم يَثبُت» تعليمٌ يُقرأ مرّةً ويُعاد كلَّ
+   يوم، والزرُّ فوقَه يَقول المطلوبَ صريحًا. فيُطوى ليَبقى الوِردُ
+   كلُّه في شاشةٍ واحدةٍ بلا نزول. */
+@media (max-height:660px){
+  .sr-why{ display:none }
+  .nd{ padding-block:10px }
+  .nd .nd-big{ font-size:26px }
+  .nd-place{ font-size:12px }
+  .t-keep-card{ padding-block:6px }
+  .t-keep-card .t-n{ font-size:19px }
+  .t-keep-card .t-dot{ transform:scale(.8) }
+  .wh-head{ margin-block-end:4px }
+  .wh-head .wh-date{ font-size:11.5px }
+  .nd-go{ margin-block-start:9px }
+  .nd-then{ margin-block-start:7px; padding-block-start:6px }
+  .nd-next{ min-height:var(--tap); padding-block:2px }
+  .brandbar{ padding-block:0 1px; margin-block-end:3px }
+}
+
+/* ══ هدفُ اللمسِ رمزٌ لا رقم ══════════════════════════════════════
+   كُتبت ‎min-height:44px‎ في مواضعَ بالرقمِ صراحةً، فلمّا ضُمَّت
+   شاشةٌ بـ‎zoom‎ نزلت تلك الأهدافُ إلى إحدى وأربعين وهي موضوعةٌ على
+   أربعٍ وأربعين — ولا يَعلم كاتبُها. فصارت كلُّها ‎var(--tap)‎،
+   و‎fitScreen‎ يَرفع المقياسَ بقدرِ ما ضُمّ، فيَثبت الهدفُ على
+   الزجاجِ مهما صَغُر ما حولَه. */
+
 /* ══ 96-00-sahih.css ══ */
 /* ══ كسوةُ التجربة — أنماطُ ما يُجرَّب قبل أن يُنقَل ═════════════
    هذا الملفُّ في ‎skin/‎ فلا يَدخل الحزمةَ المنشورة، إنّما ‎SKIN.html‎
@@ -3171,8 +3240,24 @@ html[data-mode="light"] .brandbar .appmark{
 }
 .nd-then{
   margin:12px 0 0; color:var(--ink-faint);
-  padding-block-start:11px; border-block-start:1px solid var(--hair-2);
+  padding-block-start:9px; border-block-start:1px solid var(--hair-2);
 }
+.nd-then-k{
+  color:var(--ink-faint); font-size:12px; margin-inline-end:8px;
+}
+/* بابُ المرحلةِ التالية: صفٌّ يُلمَس كلُّه، أربعٌ وأربعون نقطةً
+   ارتفاعًا، بلا إطارٍ يُزاحِم زرَّ «الآن». */
+.nd-next{
+  display:flex; align-items:center; gap:10px; width:100%;
+  min-height:var(--tap); padding:6px 2px; background:none; border:0;
+  font:inherit; color:inherit; text-align:start; cursor:pointer;
+}
+.nd-next + .nd-next{ border-block-start:1px solid var(--hair-2) }
+.nd-next-t{ flex:1 1 auto; min-width:0 }
+.nd-next-t b{ color:var(--ink); font-weight:600 }
+.nd-next-w{ color:var(--ink-mut); margin-inline-start:8px; font-size:13.5px }
+.nd-next-c{ color:var(--ink-faint); font-size:20px; line-height:1 }
+.nd-next:focus-visible{ outline:2px solid var(--gold); outline-offset:2px }
 .nd-done .nd-big{
   font-size:30px; font-weight:700; color:var(--gold);
   margin-block-end:8px;
@@ -3183,7 +3268,7 @@ html[data-mode="light"] .brandbar .appmark{
 <body>
 <main id="app" role="main"></main>
 <nav id="nav" aria-label="التنقّل الرئيس"></nav>
-<script>window.__BUILD={v:"1.74",at:"2026-11-30T17:38:40+03:00"};</script>
+<script>window.__BUILD={v:"1.75",at:"2026-11-30T20:23:02+03:00"};</script>
 <script>
 /* ══ 00-core.js ══ */
 /* ═══════════════════════════════════════════════════════════════════
@@ -3822,13 +3907,21 @@ App.seg = function (items, opts) {
     var inner = pane.firstElementChild;
     if (!inner) return;
     inner.style.zoom = '';
+    inner.style.removeProperty('--tap');
     var cap = pane.clientHeight;
     if (!cap) return;
     var need = pane.scrollHeight;
     if (need <= cap + 2) return;
     var k = (cap - 2) / need;
     if (k < 0.82) return;              /* الفيضُ أكبرُ من أن يُضَمّ */
-    inner.style.zoom = Math.floor(k * 100) / 100;
+    k = Math.floor(k * 100) / 100;
+    inner.style.zoom = k;
+    /* ═══ والتصغيرُ لا يَبلغ أصابعَ القارئ ═══
+       ‎zoom‎ يُصغّر كلَّ شيءٍ ومنه أهدافُ اللمس: لوحٌ ضُمّ بـ‎٠٫٩٧‎
+       صار زرُّه ثلاثًا وأربعين نقطةً وهو موضوعٌ على أربعٍ وأربعين.
+       فيُرفَع المقياسُ بقدرِ ما نَقص، فيَبقى الهدفُ أربعًا وأربعين
+       على الزجاجِ مهما ضُمّ ما حولَه. */
+    inner.style.setProperty('--tap', Math.ceil(44 / k) + 'px');
   }
 
   /* هل تحت آخرِ سطرٍ سطر؟ شريطُ الانزلاقِ لا يَظهر على آيفون وهو
@@ -3962,6 +4055,35 @@ App.mark = function (size, cls) {
   return '<span class="' + c + '" aria-hidden="true">'
     + '<img src="' + m.src + '" alt="" width="' + w + '" height="' + h
     + '" decoding="async"></span>';
+};
+
+/* ══ ضَمُّ الشاشةِ الواحدة ══════════════════════════════════════════
+   قال صاحبُ التطبيق: «لا أحبُّ أن تكون شاشةُ الجوّالِ فيها نزولٌ
+   للأسفلِ أو صعودٌ للأعلى». وقد ضُمَّت شاشةُ «اليوم» بالبنيةِ أوّلًا:
+   رُفع عنها الازدواجُ، ونزل بابُ الإعدادِ إلى موضعِه، وصار شريطُ
+   المواظبةِ سطرًا. ثمّ بطبقاتٍ للشاشاتِ القصيرة.
+
+   ويَبقى ما لا يُحسَب من ههنا: مَن رفع خطَّ جهازِه إلى ١٤٥٪ — وهو
+   حالُ صاحبِ التطبيقِ نفسِه — لا تَبلغه طبقةٌ مكتوبةٌ بالنقاط. فهذا
+   آخرُ ضَمٍّ: يُقاس المرسومُ لا المكتوب، ولا يُضَمّ إلّا ما قارب،
+   ولا يَنزل أبدًا بهدفِ لمسٍ تحتَ أربعٍ وأربعين — فالاتّساعُ لا
+   يُشترى بأصابعِ القارئ. وما جاوز العُشرَ يُترَك يَنزل: الضَّمُّ
+   الشديدُ أسوأُ من الانزلاق. */
+App.fitScreen = function (host) {
+  if (!host || !host.isConnected) return;
+  host.style.zoom = '';
+  host.style.removeProperty('--tap');
+  var doc = document.documentElement;
+  var over = doc.scrollHeight - window.innerHeight;
+  if (over <= 2) return;
+  var own = host.getBoundingClientRect().height;
+  if (!own) return;
+  var k = (own - over - 2) / own;
+  if (k > 0.999) return;
+  if (k < 0.9) return;                 /* الفيضُ أكبرُ من أن يُضَمّ */
+  k = Math.floor(k * 100) / 100;
+  host.style.zoom = k;
+  host.style.setProperty('--tap', Math.ceil(44 / k) + 'px');
 };
 
 /* ══ 05-plans.js ══ */
@@ -8360,7 +8482,7 @@ App.mark = function (size, cls) {
       '    inset-inline-end:12px}',
       '  .pk-s{margin-inline-start:0}',
       '  .pk-b{min-height:36px;padding-inline:12px;font-size:12px}',
-      '  label.pk-b{min-height:44px}',
+      '  label.pk-b{min-height:var(--tap)}',
       '}'
     ].join('\n');
     document.head.appendChild(s);
@@ -8998,8 +9120,11 @@ App.mark = function (size, cls) {
         key = 'keep.week';
         list = ['صار الوردُ عادةً لا قرارًا.', 'ما يُداوَم عليه يَثبُت.', 'آخرُ سبعة أيّام:'];
       } else {
-        key = 'keep.on';
-        list = ['آخرُ سبعة أيّام:', 'أثرُ أسبوعك:', 'هكذا مضى أسبوعُك:'];
+        /* كانت ههنا تسميةٌ للنقاطِ السبعِ تحتَها: «آخرُ سبعة أيّام:»،
+           «أثرُ أسبوعك:». والنقاطُ تُسمّي نفسَها — سبعٌ، عليها أسماءُ
+           الأيّام. فكان السطرُ يُنفِق من ارتفاعِ أوّلِ شاشةٍ ليُسمّيَ
+           المرئيّ. ولا يُقال شيءٌ حيث لا شيءَ يُقال. */
+        return '';
       }
     } else if (g < 0) {
       key = 'keep.none';
@@ -11744,7 +11869,7 @@ App.mark = function (size, cls) {
        عَرضُه، فلمّا صارا زرَّين وجب لكلٍّ منهما قَدرُه. */
     '.t-port.t-open .t-pico{flex:none;border:0;font:inherit;cursor:pointer;'
       + 'display:inline-flex;align-items:center;justify-content:center;'
-      + 'min-height:44px;min-width:44px;'
+      + 'min-height:var(--tap);min-width:var(--tap);'
       + 'padding:0 14px;border-radius:var(--r-pill);background:var(--gold-soft);'
       + 'color:var(--gold-lit);font-size:13px;font-weight:700;'
       + 'transition:filter var(--fast) var(--ease)}',
@@ -11823,9 +11948,17 @@ App.mark = function (size, cls) {
       + 'border-color:var(--kind,var(--gold));color:var(--kind,var(--gold-lit))}',
 
     /* المواظبة: رقمٌ موقَّرٌ وسبعُ علاماتٍ — لا لهبَ ولا لعبة */
-    '.t-keep{display:flex;align-items:center;gap:18px;flex-wrap:wrap}',
+    '.t-keep{display:flex;align-items:center;gap:14px;flex-wrap:wrap}',
+    /* كان الشريطُ طابقَين — عددٌ فوق ونقاطٌ تحت — فأنفق مئةَ نقطةٍ
+       من أوّلِ شاشة. وهو خبرٌ واحد، فصار سطرًا واحدًا: العددُ في
+       صدرِه والأيّامُ إلى جانبه. */
+    /* ويَلتفّ إن ضاق: مَن رفع خطَّ جهازِه لحاجةٍ لا يُضغَط سطرُه
+       حتّى يَفيض — بل يَعود طابقَين كما كان، وهو أهونُ من فائض. */
+    '.t-keep-one{display:flex;align-items:center;gap:14px;flex-wrap:wrap}',
+    '.t-keep-one .t-marks{margin:0;flex:1 1 210px;min-width:0}',
+    '.t-keep-one .t-keep{flex:none;margin:0}',
     '.t-keep .t-num{display:flex;align-items:baseline;gap:7px}',
-    '.t-keep .t-n{font-size:40px;line-height:1;font-weight:700;color:var(--gold-lit);'
+    '.t-keep .t-n{font-size:30px;line-height:1;font-weight:700;color:var(--gold-lit);'
       + 'font-variant-numeric:tabular-nums}',
     '.t-keep .t-u{font-size:14px;color:var(--ink-mut)}',
     '.t-keep .t-note{flex:1 1 150px;font-size:13px;line-height:1.7;color:var(--ink-mut)}',
@@ -11905,7 +12038,7 @@ App.mark = function (size, cls) {
        فلو بقيت الحشوةُ لانزلق اللسانُ الثالثُ خارجَ الشاشة واختفى —
        وإخفاءُ لسانٍ يُعيد الطالبَ إلى ما شكا منه. وارتفاعُه ٤٤
        كسائرِ أهدافِ اللمس في التطبيق. */
-    '.t-seg .seg-b{min-height:44px;padding-inline:12px;gap:6px}',
+    '.t-seg .seg-b{min-height:var(--tap);padding-inline:12px;gap:6px}',
 
     /* البؤرةُ ظاهرةٌ دائمًا: التسجيلُ يتمّ بلوحة المفاتيح كما باللمس */
     '.t-day :focus-visible,.t-row :focus-visible,.t-ib:focus-visible,.t-pl:focus-visible,'
@@ -12273,7 +12406,7 @@ App.mark = function (size, cls) {
      هو الوِردُ نفسُه، والعدُّ خبرٌ لا مكافأة. */
   function keepPane() {
     var s = pane();
-    var card = App.el('article', 'card');
+    var card = App.el('article', 'card t-keep-card');
     var n = P.streak(), logs = loggedDays();
 
     var row = App.el('div', 't-keep');
@@ -12293,13 +12426,13 @@ App.mark = function (size, cls) {
        بكسلًا مربّعًا صغيرًا بجوارِ «أيّامٍ متّصلة» لا يُقرأ عددًا.
        ولأوّلِ يومٍ خبرٌ في السطرِ التالي يَكفيه. */
     if (n > 0) row.appendChild(num);
+    var noteTx = App.Words.keepNote(n);
     var note = App.el('p', 't-note');
     /* هنا تقع كلمةُ التعثّر: الغيابُ يُسمّى بمدّته وتُعرَض الخطوةُ
        الصغيرةُ التي يَقدر عليها اليوم — بلا توبيخٍ ولا شفقة. وهنا
        أيضًا محطّتا الأسبوع والأربعين، لأنّهما وجهان لسؤالٍ واحد. */
-    note.textContent = App.Words.keepNote(n);
-    row.appendChild(note);
-    card.appendChild(row);
+    note.textContent = noteTx;
+    if (noteTx) { row.appendChild(note); card.appendChild(row); }
 
     var ul = App.el('ul', 't-marks');
     ul.setAttribute('aria-label', 'أيّامُ آخرِ أسبوع');
@@ -12319,7 +12452,16 @@ App.mark = function (size, cls) {
       ul.appendChild(li);
       d.setDate(d.getDate() + 1);
     }
-    card.appendChild(ul);
+    /* سطرٌ واحد: العددُ والأيّام. فإن كانت ثَمَّ كلمةٌ لها معنًى
+       (تعثُّرٌ أو محطّة) نزلت تحتَهما، وإلّا فلا شيءَ يَنزل. */
+    if (!noteTx) {
+      var one = App.el('div', 't-keep-one');
+      one.appendChild(row);
+      one.appendChild(ul);
+      card.appendChild(one);
+    } else {
+      card.appendChild(ul);
+    }
     fitDays(ul);
     s.appendChild(card);
     return s;
@@ -14014,12 +14156,17 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
       try { w.appendChild(App.Today.keep()); } catch (e) {}
     }
 
-    /* بابٌ واحدٌ هادئٌ إلى الإعداد، لا لسانٌ يُزاحم الوِرد */
-    var tune = App.el('button', 'btn btn-ghost btn-block wh-tune');
-    tune.type = 'button';
-    tune.textContent = 'إعدادُ الوِرد';
-    tune.onclick = function () { App.go('plans'); };
-    w.appendChild(tune);
+    /* ══ نزل بابُ الإعدادِ من ههنا ═══════════════════════════════
+       شاشةُ «اليوم» تَحمل سؤالًا واحدًا: ماذا أصنع الآن. وكان معها
+       بابُ إعدادِ المنهجِ فتَطول فيَنزل صاحبُها يَطلب ما هو فوقَ
+       الطيّ. وإعدادُ الوِردِ ليس عملَ يومٍ يُعاد كلَّ صباح، بل إعدادٌ
+       يُضبَط مرّةً — فموضعُه «الإعدادات ← حسابي»، وهناك صار. */
+
+    /* وآخرُ ما يُفعَل: إن بقي فائضٌ قليلٌ ضُمّ، وإلّا تُرك */
+    setTimeout(function () {
+      var pane = document.getElementById('pane');
+      if (pane && pane.firstElementChild) App.fitScreen(pane.firstElementChild);
+    }, 0);
 
     return w;
   });
@@ -14383,7 +14530,7 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     /* صفُّ الأفعال: ثلاثةُ أبوابٍ متساويةٍ لا زرٌّ واحدٌ يُقرأ */
     '.mk-acts{display:flex;gap:8px;margin-top:10px}',
     '.mk-act{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;',
-    '  justify-content:center;gap:6px;min-height:44px;padding:6px 8px;',
+    '  justify-content:center;gap:6px;min-height:var(--tap);padding:6px 8px;',
     '  border-radius:var(--r-pill);background:transparent;color:var(--ink);',
     '  border:1px solid var(--hair-2);font:inherit;font-size:13px;',
     '  font-weight:700;cursor:pointer;white-space:normal;text-wrap:balance}',
@@ -14393,7 +14540,7 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
        فلا يُظَنّ أنّ التحديدَ إنجاز. */
     '.mk-c.rng{box-shadow:0 0 0 1.5px var(--gold) inset}',
     '.mk-rng-t{cursor:pointer}',
-    '.mk-tams{display:block;width:100%;min-height:44px;background:none;',
+    '.mk-tams{display:block;width:100%;min-height:var(--tap);background:none;',
     '  border:0;color:var(--ink-faint);font:inherit;font-size:13px;',
     '  text-decoration:underline;text-underline-offset:4px;cursor:pointer;',
     '  margin-top:6px}',
@@ -16533,7 +16680,7 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
       '.sm-lead{margin-block:-4px 0}',
       '.sm-pick{display:flex;flex-direction:column;gap:12px}',
       '.sm-tabs{display:flex;gap:6px;flex-wrap:wrap}',
-      '.sm-tab{flex:1 1 auto;min-height:44px;padding:8px 10px;border:0;',
+      '.sm-tab{flex:1 1 auto;min-height:var(--tap);padding:8px 10px;border:0;',
       '  border-radius:999px;background:var(--surface-2);color:var(--ink-mut);',
       '  font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;',
       '  transition:background var(--fast) var(--ease),color var(--fast) var(--ease)}',
@@ -17964,7 +18111,7 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
       '  padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));',
       '  margin-block-start:10px;background:var(--surface);',
       '  box-shadow:0 -10px 16px -12px rgba(0,0,0,.28)}',
-      '.sa-again{min-height:44px}',
+      '.sa-again{min-height:var(--tap)}',
       /* ‎display‎ في ‎btn-block‎ يَغلِب ‎[hidden]‎، فيَظهر زرُّ
          المتابعةِ وهو يُعلَن مخفيًّا. وقد وقعت هذه من قبلُ في
          دُرجِ أدواتِ الصفحة. */
@@ -18972,7 +19119,7 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
         all.slice(0, 12).forEach(function (m) {
           var c2 = App.el('button', 'btn btn-ghost');
           c2.type = 'button';
-          c2.style.cssText = 'flex:0 0 auto;white-space:nowrap;min-height:44px;';
+          c2.style.cssText = 'flex:0 0 auto;white-space:nowrap;min-height:var(--tap);';
           c2.textContent = Card().chip(m);
           c2.setAttribute('role', 'tab');
           /* ‎btn-ghost‎ تُنزَع ولا يُكتفى بإضافةِ ‎btn-gold‎: قاعدتُها
@@ -22188,7 +22335,7 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     '.pr-invite{text-align:start;padding:4px 2px 2px;max-width:34em}',
     '.pr-inv-h{font-size:17px;font-weight:800;color:var(--ink);margin:0 0 6px}',
     '.pr-inv-p{font-size:13.5px;line-height:1.9;color:var(--ink-mut);margin:0 0 14px}',
-    '.pr-inv-b{min-height:44px;padding-inline:18px;font-size:13.5px}',
+    '.pr-inv-b{min-height:var(--tap);padding-inline:18px;font-size:13.5px}',
     '.pr-tile{display:flex;flex-direction:column;align-items:center;gap:5px;',
     '  padding:13px 5px 11px;border-radius:var(--r-md);background:var(--surface);',
     '  border:1px solid var(--hair);text-align:center}',
@@ -23588,6 +23735,24 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
 
       var out = App.el('div', 'st-stack');
       out.appendChild(box);
+
+      /* ══ بابُ إعدادِ الوِرد ═══════════════════════════════════════
+         كان على شاشةِ «اليوم» وحدَها، لا ثانيَ له. ولمّا نزل من هناك
+         ليَسَعَ اليومُ شاشةً واحدة، وَجَب أن يَسبقه بابٌ ههنا — وإلّا
+         صارت ميزةً بلا باب، كما وقع لـ«ختمتي» من قبل. وموضعُه هذا
+         أولى به أصلًا: منهجُ الوِردِ إعدادٌ لا عملُ يومٍ. */
+      var trow = App.el('button', 'st-row st-tune');
+      trow.type = 'button';
+      trow.innerHTML = ic(['sliders'], 18);
+      trow.appendChild(txt('span', 'st-row-t', 'إعدادُ الوِرد'));
+      trow.appendChild(txt('span', 'st-row-c', '›'));
+      trow.onclick = function () { App.go('plans'); };
+      /* في البطاقةِ نفسِها لا في بطاقةٍ ثانية: البطاقةُ الزائدةُ
+         تَدفع اللوحَ فوقَ سعتِه، فيَضُمّه ‎snug()‎ بتصغيرٍ يَنزل
+         بأهدافِ اللمسِ تحتَ أربعٍ وأربعين. فالسطرُ يَنضمّ إلى ما
+         قبلَه ولا يُستهلَك ارتفاعٌ في حاشيةِ بطاقة. */
+      box.appendChild(trow);
+
       /* لا شرحَ لما لا يُسأل عنه: الحافظُ جاء ليَحفظ ويُراجع، لا ليَقرأ
          أين يُخزَّن اسمُه. */
       return out;
@@ -24722,7 +24887,7 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
       if (items.every(function (it) { return it.did; })) continue;
       por = portion(items);
       if (!por) continue;
-      if (next < 0) { next = i; } else { rest.push(ACT[i].n); }
+      if (next < 0) { next = i; } else { rest.push({ n: ACT[i].n, por: por }); }
     }
 
     var w = App.el('section', 'card nd');
@@ -24747,7 +24912,8 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     por = portion(items);
     var a = ACT[next];
 
-    w.appendChild(App.el('p', 'nd-eyebrow', 'الآن'));
+    /* «الآن» سطرٌ كاملٌ لكلمةٍ تَقولها البطاقةُ بموضعها: هي أوّلُ
+       ما في الشاشة. وأوّلُ الشاشةِ أغلى ما في التطبيق. */
 
     var big = App.el('b', 'nd-big');
     big.appendChild(App.el('span', 'nd-verb', a.v));
@@ -24767,10 +24933,35 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     };
     w.appendChild(go);
 
-    /* وما بعدَه يُذكَر ولا يُزاحِم: ليَعلمَ أنّ لليومِ نهاية */
+    /* ══ وما بعدَه: يُذكَر، ولا يُزاحِم، ويُفتَح ══════════════════
+       كان سطرًا خبريًّا «ثمّ: القريب»، وتحتَه بطاقةُ الوِردِ تُعيد
+       الخبرَ نفسَه صفًّا مفتوحًا. فصارت الشاشةُ تَقول الشيءَ مرّتَين
+       وتُنفِق على تَكرارِه مئتَين وعشرين نقطةً من ارتفاعٍ لا يَملكه
+       الجوّال — فنزل صاحبُها يَطلب ما هو بين يدَيه.
+
+       فصار الذِّكرُ بابًا: اسمُ المرحلةِ وموضعُها وسهمٌ يَفتحها.
+       فاستَغنت الشاشةُ عن البطاقةِ وطُويت. */
     if (rest.length) {
-      w.appendChild(App.el('p', 'small nd-then',
-        'ثمّ: ' + rest.join(' · ')));
+      var then = App.el('div', 'nd-then');
+      rest.forEach(function (r, ri) {
+        var row = App.el('button', 'nd-next');
+        row.type = 'button';
+        var lab = App.el('span', 'nd-next-t');
+        /* «ثمّ» كلمةٌ واحدةٌ كانت تَستأثر بسطرٍ كامل — فصارت في
+           صدرِ الصفِّ الأوّل، والسطرُ يُوفَّر لما هو أولى به. */
+        if (!ri) lab.appendChild(App.el('span', 'nd-then-k', 'ثمّ'));
+        lab.appendChild(App.el('b', '', r.n));
+        lab.appendChild(App.el('span', 'nd-next-w', where(r.por)));
+        row.appendChild(lab);
+        row.appendChild(App.el('span', 'nd-next-c', '›'));
+        row.setAttribute('aria-label', r.n + '؛ ' + where(r.por));
+        row.onclick = function () {
+          var r0 = r.por.solid ? r.por : r.por.parts[0];
+          App.go('qpage', { p: r0.from, from: r0.from, to: r0.to });
+        };
+        then.appendChild(row);
+      });
+      w.appendChild(then);
     }
     return w;
   }
@@ -24791,9 +24982,12 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
        النداءُ وبطاقةُ الوِردِ خبرَين عن صفحةٍ واحدة — وهو عينُ
        الازدواجِ الذي أصلحناه في «أخطائي». فتُطوى البطاقةُ حينئذٍ
        ما لم يَكن فيها زيادةُ علمٍ كسطرِ الدورة. */
-    var rows = card.querySelectorAll('.wh-row').length;
+    /* وصار النداءُ يَحمل كلَّ مراحلِ اليومِ أبوابًا، فلم يَبقَ في
+       البطاقةِ خبرٌ زائد — تُطوى إلّا أن تَحمل سطرَ الدورةِ وحدَه.
+       (كان الطيُّ مشروطًا بمرحلةٍ واحدة، فبقي الازدواجُ لمن له
+       مرحلتان — وهو حالُ أكثرِ الطلّاب.) */
     /* بصنفٍ لا بـ‎hidden‎: ‎.card‎ تَفرض ‎display‎ فتَغلِبه السِّمة */
-    if (rows <= 1 && !card.querySelector('.cy-rule')) card.classList.add('nd-hush');
+    if (!card.querySelector('.cy-rule')) card.classList.add('nd-hush');
     SEEN = null;
   });
 
@@ -24883,7 +25077,7 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
       '  background:var(--hair-2);overflow:hidden}',
       'html .tq-bar i{display:block;height:100%;background:var(--gold)}',
       /* بابُ فتحِ الأبواب: سطرٌ خافتٌ في ذيلِ الشاشةِ لا زرٌّ يُزاحم */
-      'html .tq-open{display:block;width:100%;min-height:44px;background:none;',
+      'html .tq-open{display:block;width:100%;min-height:var(--tap);background:none;',
       '  border:0;color:var(--ink-faint);font:inherit;font-size:13px;',
       '  text-decoration:underline;text-underline-offset:4px;cursor:pointer}',
       'html .tq-open:focus-visible{outline:2px solid var(--gold);outline-offset:3px}',
@@ -25112,7 +25306,7 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     var st = document.createElement('style');
     st.id = 'tl-css';
     st.textContent = [
-      'html .tl-skip{display:block;width:100%;min-height:44px;background:none;',
+      'html .tl-skip{display:block;width:100%;min-height:var(--tap);background:none;',
       '  border:0;color:var(--ink-faint);font:inherit;font-size:13.5px;',
       '  text-decoration:underline;text-underline-offset:4px;cursor:pointer;',
       '  margin-block-start:4px}',
@@ -25657,9 +25851,12 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     go.classList.remove('btn-pri');
     go.classList.add('btn-ghost', 'sr-soft');
 
+    /* كانت ثلاثةَ أسطرٍ في أغلى شاشةٍ في التطبيق. والمعنى يَتِمّ
+       بسطرٍ واحد: ما لم يُعرَض على لسانٍ لم يَثبُت. وأنّ له أن
+       يَحفظ الآنَ ظاهرٌ من الزرِّ تحتَه، فلا يُقال بالكلام. */
     var why = App.el('p', 'sr-why');
-    why.textContent = 'صفحة ' + ar(owe) + ' حَفِظتَها ولم تُسمِّعها بعد. '
-      + 'وما لم يُعرَض على لسانٍ لم يَثبُت — ولك أن تَحفظ الآن إن شئت.';
+    why.textContent = 'صفحة ' + ar(owe) + ' لم تُسمِّعها بعد — '
+      + 'وما لم يُعرَض على لسانٍ لم يَثبُت.';
     nd.appendChild(why);
   });
 
@@ -26112,7 +26309,7 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
       'html .kh-foot{display:flex;justify-content:space-between;gap:10px;',
       '  font-size:12.5px;color:var(--ink-faint)}',
       'html .kh-opts{display:flex;flex-wrap:wrap;gap:8px;margin-block:8px 2px}',
-      'html .kh-opt{min-height:44px;padding:8px 14px;border-radius:var(--r-pill);',
+      'html .kh-opt{min-height:var(--tap);padding:8px 14px;border-radius:var(--r-pill);',
       '  border:1px solid var(--hair-2);background:var(--paper);color:var(--ink);',
       '  font:inherit;font-size:14px;cursor:pointer}',
       'html .kh-opt.on{background:var(--accent);color:var(--on-accent);',
