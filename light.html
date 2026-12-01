@@ -3268,7 +3268,7 @@ html[data-mode="light"] .brandbar .appmark{
 <body>
 <main id="app" role="main"></main>
 <nav id="nav" aria-label="التنقّل الرئيس"></nav>
-<script>window.__BUILD={v:"1.77",at:"2026-12-01T14:19:00+03:00"};</script>
+<script>window.__BUILD={v:"1.78",at:"2026-12-01T19:05:57+03:00"};</script>
 <script>
 /* ══ 00-core.js ══ */
 /* ═══════════════════════════════════════════════════════════════════
@@ -17816,9 +17816,38 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
        في المطابقةِ لا في السماع. وبهذا يُشخَّص العطلُ من الجهازِ
        نفسِه، ولا أملك أنا أن أسمعَ بأذنِه. */
     var state = App.el('p', 'sa-state');
+
+    /* ══ المِجَسّ ═══════════════════════════════════════════════════
+       دارت بيننا جولاتٌ في هذا السردِ كلٌّ منها حَدْسٌ منّي وتجربةٌ
+       منه، لأنّي لا أرى جهازَه. وقد انتهى مثلُ هذا قبلُ في فيضِ
+       المصحفِ حين صوَّر قراءةَ مِجَسٍّ فبانت العلّةُ من فورها.
+
+       فهذا مِجَسُّ السرد: يُظهِر ما سَمِعه الجهازُ خامًا، وما صار
+       إليه بعد التجريد، وكم من كلماتِه توجد في الصفحةِ أصلًا. فإن
+       كان المسموعُ كثيرًا والموجودُ صفرًا فالعلّةُ في التجريد، وإن
+       كان الموجودُ كثيرًا والعدّادُ واقفًا فالعلّةُ في الترتيب.
+
+       ولا يُسمّي الكلمةَ المنتظَرة: العهدُ قائمٌ حتّى في التشخيص. */
+    var probe = App.el('pre', 'sa-probe');
+    probe.hidden = true;
+    var probeOn = false;
+    try { probeOn = localStorage.getItem('irtaqi.probe') === '1'; } catch (e) {}
+    probe.hidden = !probeOn;
+
+    var pbtn = App.el('button', 'sa-probe-go');
+    pbtn.type = 'button';
+    pbtn.textContent = probeOn ? 'أغلِقِ المِجَسّ' : 'المِجَسّ';
+    pbtn.onclick = function () {
+      probeOn = !probeOn;
+      probe.hidden = !probeOn;
+      pbtn.textContent = probeOn ? 'أغلِقِ المِجَسّ' : 'المِجَسّ';
+      try { localStorage.setItem('irtaqi.probe', probeOn ? '1' : '0'); } catch (e) {}
+    };
     state.setAttribute('aria-live', 'polite');
     state.textContent = 'اضغط «ابدأ السرد»، ثمّ اقرأ.';
     wrap.appendChild(state);
+    wrap.appendChild(pbtn);
+    wrap.appendChild(probe);
 
     /* لوحُ الصفحة: كلُّ كلمةٍ موضعُها محفوظٌ وحبرُها غائب */
     var sheet = App.el('div', 'sa-page');
@@ -17884,6 +17913,7 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     var ptr = 0, rec = null, running = false, spin = 0, startedAt = 0;
     var gotAny = false;
     var skip = {};         /* بسملةٌ قُفزت: مَرَّت ولم تُتلَ */
+    var sess = 0;          /* كم مرّةً أُعيد فتحُ التعرُّف */
 
     /* المقفوزُ لا يُحسَب تلاوةً — والعدَدُ واحدٌ في سطرِ الحالِ
        وفي العدّاد، فلا يُقال «طُوبِق ١٣» وتحتَه «٩ من ٢٩». */
@@ -17970,6 +18000,27 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
         }
       }
       return false;
+    }
+
+    /* كم من الكلماتِ المسموعةِ توجد في الصفحةِ أصلًا — أيًّا كان
+       ترتيبُها؟ عددٌ لا موضع، فلا يُفتَح على أحد. */
+    function probeSay(all) {
+      var raw = String(all).trim().split(/\s+/).slice(-9);
+      var t = norm(all).split(' ').filter(Boolean);
+      var hit = 0, a, b;
+      for (a = Math.max(0, t.length - 9); a < t.length; a++) {
+        for (b = 0; b < words.length; b++) {
+          if (near(t[a], words[b].n) || near(t[a], words[b].n2)) { hit++; break; }
+        }
+      }
+      var seen = Math.min(9, t.length);
+      probe.textContent =
+        'خام:   ' + raw.join(' ') + '\n' +
+        'مجرَّد: ' + t.slice(-9).join(' ') + '\n' +
+        'في الصفحة: ' + hit + '/' + seen +
+        ' · الموضع: ' + ptr + '/' + words.length +
+        ' · البدء: ' + base + ' · جلسات: ' + sess + '\n' +
+        'لغة: ' + (rec && rec.lang) + ' · كلمات الصفحة: ' + words.length;
     }
 
     function advance(heard) {
@@ -18076,6 +18127,7 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
            الحاجةِ إليه: ليَعلم أسَمِعَه الجهازُ فلم يُطابِقْ، أم لم
            يَسمعْ شيئًا. */
         var tail = all.trim().split(/\s+/).slice(-8).join(' ');
+        if (probeOn) probeSay(all);
         if (ptr > before) say('طُوبِق ' + ar(said()) + ' من ' + ar(words.length), 0);
         else {
           /* ولا تُسمَّى الكلمةُ المنتظَرة. قال صاحبُ التطبيق:
@@ -18121,6 +18173,7 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
                الصفحة: ‎ev.results‎ تُفرَغ معها، فما سُمع قبلها لا
                يَعود. */
             base = ptr;
+            sess++;
             try { rec.start(); return; } catch (e) {}
           } else {
             say('انقطع السماعُ مرّاتٍ متتابعة. '
@@ -18237,6 +18290,20 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
       '  overflow-wrap:anywhere;word-break:break-word;white-space:normal}',
       '.sa-state.sa-bad{color:var(--danger,#a33);font-weight:700}',
       '.sa-state.sa-warn-l{color:var(--gold-lit)}',
+      /* المِجَسُّ: بابُه صغيرٌ هادئٌ لا يُزاحِم، ومتنُه مُقيَّدٌ
+         بالعرضِ لا يَفيض. */
+      '.sa-probe-go{display:block;margin:6px auto 0;background:none;',
+      '  border:0;font:inherit;font-size:11.5px;color:var(--ink-faint);',
+      '  text-decoration:underline;min-height:var(--tap);padding:0 10px;',
+      '  cursor:pointer}',
+      '.sa-probe-go:focus-visible{outline:2px solid var(--gold);',
+      '  outline-offset:2px;border-radius:8px}',
+      '.sa-probe{margin:6px 0 0;padding:8px 10px;border-radius:10px;',
+      '  background:var(--paper-2,rgba(0,0,0,.04));color:var(--ink-mut);',
+      '  font-size:11px;line-height:1.7;white-space:pre-wrap;',
+      '  word-break:break-word;direction:rtl;text-align:start;',
+      '  max-height:30vh;overflow:auto}',
+      'html .sa-probe[hidden]{display:none}',
       '.sa-entry{margin-block-start:10px}'
     ].join('');
     document.head.appendChild(s);
