@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لوحةُ ارتقِ</title>
+<!--
+  ══ لوحةُ صاحبِ العمل ═════════════════════════════════════════════
+  صفحةٌ لا تَعرض شيئًا حتّى يُعطيَها المفتاح، والمفتاحُ عند صاحبِه
+  وحدَه في جدولِ `cfg`. فهي منشورةٌ ولا تُفشي.
+
+  وليس فيها اسمُ أحدٍ ولا يُمكن أن يَكون: الخادمُ لا يَملك اسمًا
+  يُعطيه. وإنّما أعدادٌ ودولٌ — وذاك ما يُجيب السؤالَ الذي سُئل:
+  أيَنتفع الناسُ بهذا أم لا.
+-->
+<style>
+  :root{
+    --paper:#faf6ec; --ink:#2b2a26; --mut:#6b6558; --faint:#9a927f;
+    --line:#e3dac2; --card:#fffdf7; --green:#1d6b4f; --gold:#b8863b;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){ :root:not([data-theme=light]){
+    --paper:#16150f; --ink:#ece6d6; --mut:#a79e89; --faint:#7a7262;
+    --line:#2e2a1f; --card:#1e1c14; --green:#4fae86; --gold:#d8a65a;
+    color-scheme:dark;
+  }}
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font:16px/1.7 "Noto Naskh Arabic","Amiri",Georgia,serif;
+    padding-block:28px 48px;
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));
+  }
+  .wrap{max-width:720px;margin:0 auto}
+  h1{font-size:25px;margin:0 0 4px;font-weight:700}
+  .sub{color:var(--mut);font-size:13.5px;margin:0 0 22px}
+  .gate{display:flex;gap:10px;flex-wrap:wrap;margin-block-end:22px}
+  input,button{font:inherit;border-radius:12px}
+  input{
+    flex:1 1 220px;min-width:0;padding:11px 14px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);min-height:44px;
+  }
+  button{
+    padding:11px 22px;border:0;background:var(--green);color:#fff;
+    min-height:44px;cursor:pointer;font-weight:600;
+  }
+  button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .n{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .n b{display:block;font-size:30px;line-height:1.2;color:var(--green);font-weight:700}
+  .n span{color:var(--mut);font-size:13px}
+  h2{font-size:17px;margin:30px 0 10px;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  td{padding:9px 6px;border-block-end:1px solid var(--line)}
+  td:last-child{text-align:start;color:var(--mut);width:5.5em}
+  .bar{height:7px;border-radius:4px;background:var(--gold);min-width:3px;margin-block-start:5px}
+  .msg{color:var(--mut);font-size:14px;margin-block-start:16px}
+  .msg.bad{color:#b4472f}
+  .note{
+    margin-block-start:28px;padding:14px 16px;border-radius:14px;
+    background:var(--card);border:1px solid var(--line);
+    color:var(--mut);font-size:13.5px;line-height:1.8;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>لوحةُ ارتقِ</h1>
+  <p class="sub">أعدادٌ ودول. لا أسماءَ ولا محفوظاتٍ ولا أخطاء — ولا سبيلَ إليها أصلًا.</p>
+
+  <form class="gate" id="gate">
+    <input id="key" type="password" placeholder="مفتاحُ اللوحة" autocomplete="off"
+           aria-label="مفتاحُ اللوحة">
+    <button type="submit">اعرِضْ</button>
+  </form>
+
+  <div id="out" hidden></div>
+  <p class="msg" id="msg"></p>
+
+  <div class="note">
+    المفتاحُ يَبقى في هذا المتصفّحِ وحدَه ولا يُرسَل إلّا إلى خادمِ ارتقِ.
+    والأرقامُ تُحسَب من عدّادٍ مجهول: كلُّ جهازٍ يَقول «أنا هنا» مرّةً في
+    اليومِ بمعرّفٍ عشوائيٍّ يُولّده هو، والدولةُ من ترويسةِ الشبكةِ لا من
+    سؤالٍ يُسأله أحد. ودولةٌ دونَ خمسةِ أجهزةٍ تُجمَع في «أخرى» لئلّا
+    يُستدَلّ على فرد.
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function ar(n) {
+    return String(n == null ? '—' : n).replace(/[0-9]/g, function (d) { return AR[+d]; });
+  }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+
+  var out = document.getElementById('out');
+  var msg = document.getElementById('msg');
+  var key = document.getElementById('key');
+
+  try { key.value = sessionStorage.getItem('irtaqi.lawha') || ''; } catch (e) {}
+
+  document.getElementById('gate').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var k = key.value.trim();
+    if (!k) { say('اكتُبِ المفتاحَ أوّلًا.', 1); return; }
+    say('يُسأل الخادم…', 0);
+    fetch('/api/stats', { headers: { 'x-stats-key': k } })
+      .then(function (r) {
+        if (r.status === 401) throw new Error('مفتاحٌ غيرُ صحيح.');
+        if (!r.ok) throw new Error('تعذّر: ' + r.status);
+        return r.json();
+      })
+      .then(function (d) {
+        if (!d || !d.ok) throw new Error('لا جواب.');
+        try { sessionStorage.setItem('irtaqi.lawha', k); } catch (e) {}
+        draw(d); say('', 0);
+      })
+      .catch(function (e) { out.hidden = true; say(String(e.message || e), 1); });
+  });
+
+  function say(t, bad) {
+    msg.textContent = t;
+    msg.className = 'msg' + (bad ? ' bad' : '');
+  }
+
+  function draw(d) {
+    out.innerHTML = '';
+    var g = el('div', 'grid');
+    [['جهازًا فتحَ ارتقِ', d.everInstalled],
+     ['نشِطٌ اليوم', d.activeToday],
+     ['في سبعةِ أيّام', d.active7d],
+     ['في ثلاثين يومًا', d.active30d]].forEach(function (p) {
+      var c = el('div', 'n');
+      c.appendChild(el('b', '', ar(p[1])));
+      c.appendChild(el('span', '', p[0]));
+      g.appendChild(c);
+    });
+    out.appendChild(g);
+
+    var cs = d.byCountry || [];
+    if (cs.length) {
+      out.appendChild(el('h2', '', 'الدول · ثلاثون يومًا'));
+      var top = Math.max.apply(null, cs.map(function (r) { return r.n; })) || 1;
+      var t = el('table'), tb = document.createElement('tbody');
+      cs.forEach(function (r) {
+        var tr = document.createElement('tr');
+        var td = el('td', '', r.c || 'غيرُ معروفة');
+        td.appendChild(el('div', 'bar')).style.width =
+          Math.max(3, Math.round(r.n / top * 100)) + '%';
+        tr.appendChild(td);
+        tr.appendChild(el('td', '', ar(r.n)));
+        tb.appendChild(tr);
+      });
+      t.appendChild(tb); out.appendChild(t);
+    }
+
+    var vs = d.byVersion || [];
+    if (vs.length) {
+      out.appendChild(el('h2', '', 'النسخ'));
+      var t2 = el('table'), tb2 = document.createElement('tbody');
+      vs.forEach(function (r) {
+        var tr = document.createElement('tr');
+        tr.appendChild(el('td', '', r.v ? ar(r.v) : 'بلا نسخة'));
+        tr.appendChild(el('td', '', ar(r.n)));
+        tb2.appendChild(tr);
+      });
+      t2.appendChild(tb2); out.appendChild(t2);
+    }
+    out.hidden = false;
+  }
+}());
+</script>
+</body>
+</html>

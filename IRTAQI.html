@@ -3267,7 +3267,7 @@ html[data-mode="light"] .brandbar .appmark{
 <body>
 <main id="app" role="main"></main>
 <nav id="nav" aria-label="التنقّل الرئيس"></nav>
-<script>window.__BUILD={v:"1.78",at:"2026-12-01T19:05:57+03:00"};</script>
+<script>window.__BUILD={v:"1.79",at:"2026-12-02T23:17:20+03:00"};</script>
 <script>
 /* ══ 00-core.js ══ */
 /* ═══════════════════════════════════════════════════════════════════
@@ -6389,8 +6389,22 @@ App.fitScreen = function (host) {
 (function (App) {
   'use strict';
 
-  /* ← السطرُ الواحد. يُملأ يومَ يَصل النطاق: 'https://irtaqi.app' */
-  var ENDPOINT = '';
+  /* ← السطرُ الواحدُ الذي كان ينتظر. والنطاقُ وصل.
+
+     ولا يُكتَب عنوانًا ثابتًا بل يُشتقُّ من أصلِ الصفحةِ نفسِها، وبشرطَين:
+     أن تكون الصفحةُ على نطاقِ ارتقِ، وأن تكون آمنة. فالمعاينةُ في
+     المختبَرِ والنسخةُ المفتوحةُ من ملفٍّ على الجهازِ لا تُرسِلان شيئًا
+     إلى خادمِ الناس، ولا يَختلط عددُ القُرّاءِ بتجاربِ من يَبنيه.
+
+     وكونُه أصلَ الصفحةِ نفسِه يَعني أنّ الطلبَ لا يُغادِر دارَه: لا طرفَ
+     ثالثٌ ولا CORS ولا متتبّع. */
+  var ENDPOINT = (function () {
+    try {
+      if (location.protocol !== 'https:') return '';
+      if (!/(^|\.)rattilwartaqi\.com$/.test(location.hostname)) return '';
+      return location.origin;
+    } catch (e) { return ''; }
+  }());
 
   var DEV_KEY = 'irtaqi.device';   /* مستقلٌّ عن الحالة: وصفُ جهازٍ لا قارئ */
   var SIG_KEY = 'irtaqi.sign';     /* قفلُ صفِّ هذا الجهازِ عند الخادم */
@@ -6525,7 +6539,8 @@ App.fitScreen = function (host) {
   /* ── عدٌّ مجهول: كم جهازًا يَفتح ارتقِ. لا اسمَ ولا محتوى ── */
   function ping() {
     if (!on()) return Promise.resolve({ ok: false, off: true });
-    return req('/api/ping', { id: devId(), v: App.VERSION || '1' });
+    var b = (typeof window !== 'undefined' && window.__BUILD) || {};
+    return req('/api/ping', { id: devId(), v: String(b.v || '') });
   }
 
   /* ── التذكير: ساعةُ الوِردِ بتوقيتِ صاحبِه هو ── */
@@ -6575,8 +6590,36 @@ App.fitScreen = function (host) {
     return req('/api/sync', { id: IDENT.id, rev: rev | 0, blob: envelope });
   }
 
+  /* ══ العدُّ: مرّةً في اليومِ لا أكثر ══════════════════════════════
+     قال صاحبُ التطبيق: «أريد أن أعرف من يستخدم التطبيق، لأنّ هذه لها
+     أثرٌ معنويٌّ عليّ أنّ الناسَ قاعدة تستفيد». وهذا حقُّه، ولا
+     يَستلزم اسمًا واحدًا: جهازٌ يَقول «أنا هنا» مرّةً في اليوم، بمعرّفٍ
+     عشوائيٍّ يُولّده هو ويَمحوه متى شاء، ولا شيءَ معه — لا اسمَ ولا
+     حفظَ ولا خطأَ ولا نتيجةَ اختبار.
+
+     ومرّةً في اليومِ لا في كلِّ فتحة: الطبقةُ المجّانيّةُ سقفُها
+     مئةُ ألفِ كتابةٍ في اليوم، والكتابةُ أندرُ ما فيها. ويُؤجَّل
+     بثلاثِ ثوانٍ: أوّلُ ثلاثِ ثوانٍ لِما يَراه القارئُ لا لِما
+     نَعُدُّه نحن. */
+  var SEEN_KEY = 'irtaqi.seen';
+
+  function countOnce() {
+    if (!on()) return;
+    var d = '';
+    try { d = new Date().toISOString().slice(0, 10); } catch (e) { return; }
+    try { if (localStorage.getItem(SEEN_KEY) === d) return; } catch (e) {}
+    ping().then(function (r) {
+      if (r && r.ok) { try { localStorage.setItem(SEEN_KEY, d); } catch (e) {} }
+    })['catch'](function () {});
+  }
+
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('load', function () { setTimeout(countOnce, 3000); });
+  }
+
   App.Cloud = {
     on: on, endpoint: base, device: devId, sign: sign, forget: forget,
+    count: countOnce,
     identity: identity, size: size,
     ping: ping, subscribe: subscribe, unsubscribe: unsubscribe,
     pushKey: pushKey, pull: pull, push: push, MAX: MAX

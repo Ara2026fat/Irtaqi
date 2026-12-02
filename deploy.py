@@ -18,6 +18,7 @@
     python3 deploy.py ../irtaqi/IRTAQI.html
 """
 
+import pathlib
 import re
 import sys
 from pathlib import Path
@@ -100,5 +101,25 @@ def main() -> int:
     return 0
 
 
+
+# ══ توليدُ دالّةِ الصفحاتِ من العامل ═══════════════════════════════
+# المصدرُ واحدٌ هو ‎api/worker.js‎، والدالّةُ مولَّدةٌ منه في كلِّ نشر،
+# فلا يَفترقان ولا يُحرَّر المولَّدُ بيد.
+def gen_function():
+    src = pathlib.Path('api/worker.js')
+    if not src.exists():
+        return
+    out = pathlib.Path('functions/api/[[path]].js')
+    out.parent.mkdir(parents=True, exist_ok=True)
+    body = src.read_text().replace('export default {', 'const WORKER = {', 1)
+    head = ('/* مولَّدٌ من api/worker.js بيدِ deploy.py — لا يُحرَّر ههنا.\n'
+            '   وهو دالّةُ صفحاتٍ لا عاملًا مستقلًّا لتَركب في الحزمةِ\n'
+            '   التي تُرفَع باليد، بلا wrangler ولا مستودع. */\n')
+    tail = ('\n\nexport async function onRequest(ctx) {\n'
+            '  return WORKER.fetch(ctx.request, ctx.env);\n}\n')
+    out.write_text(head + body + tail)
+    print('  functions/api/[[path]].js  ← api/worker.js')
+
 if __name__ == '__main__':
+    gen_function()
     raise SystemExit(main())
