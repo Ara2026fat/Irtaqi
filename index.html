@@ -3268,7 +3268,7 @@ html[data-mode="light"] .brandbar .appmark{
 <body>
 <main id="app" role="main"></main>
 <nav id="nav" aria-label="التنقّل الرئيس"></nav>
-<script>window.__BUILD={v:"1.83",at:"2026-12-04T20:44:06+03:00"};</script>
+<script>window.__BUILD={v:"1.83",at:"2026-12-04T22:41:17+03:00"};</script>
 <script>
 /* ══ 00-core.js ══ */
 /* ═══════════════════════════════════════════════════════════════════
@@ -3850,9 +3850,14 @@ App.seg = function (items, opts) {
     }
     if (built[i]) pane.appendChild(built[i]);
     pane.setAttribute('aria-labelledby', uid + '-' + i);
+    /* مفتاحُ اللسانِ على اللوحِ نفسِه: وحدةٌ أخرى تُريد أن تُعلّق
+       شيئًا على لسانٍ بعينِه لا على كلِّ لسان، ولا سبيلَ لها إلى
+       ذلك إلّا أن تَعرف أيُّها مفتوح. */
+    pane.setAttribute('data-seg', items[i].key);
     if (focus) btns[i].focus();
     cap();
     if (opts.onchange) opts.onchange(items[i].key, i);
+    try { App.emit('seg', { key: items[i].key, pane: pane }); } catch (e) {}
   }
 
   /* ── سقفُ اللوحِ على الشاشاتِ القصيرة ────────────────────────────
@@ -4069,6 +4074,17 @@ App.mark = function (size, cls) {
    ولا يَنزل أبدًا بهدفِ لمسٍ تحتَ أربعٍ وأربعين — فالاتّساعُ لا
    يُشترى بأصابعِ القارئ. وما جاوز العُشرَ يُترَك يَنزل: الضَّمُّ
    الشديدُ أسوأُ من الانزلاق. */
+/* ══ الهُدوء — طبقةٌ تُجرَّب قبل أن تُشحَن ═══════════════════════
+   سأل صاحبُ التطبيق: «كلُّ ما له علاقةٌ بالإعدادات، بعد إعدادِه في
+   الصفحاتِ الأولى، ألّا يَظهر بعدين إلّا في الإعدادات… هل لا زال
+   لدينا تشويشٌ على الطالبِ أو الطالبة؟». ثمّ قال: «أرِني أوّلًا كيف
+   ستبدو الشاشات» — فما وُضِع خلفَ هذا المفتاحِ يَظهر في ‎SKIN.html‎
+   وحدَه، والنسخةُ المنشورةُ لا تَتغيّر حتّى يَرضى.
+   ويَرفعه ‎skin/40-hudu.js‎، وليس في ‎src‎ من يَرفعه. */
+App.hudu = function () {
+  try { return !!window.__HUDU; } catch (e) { return false; }
+};
+
 App.fitScreen = function (host) {
   if (!host || !host.isConnected) return;
   host.style.zoom = '';
@@ -16313,9 +16329,15 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     ];
     if (exPane) tabs.push({ key:'ex', label:'مثال', icon:'info',
                             render:function () { return exPane; } });
-    /* المحتوى لسانٌ هنا: هذه حِزَمُ مصحفِه، ومَن أرادها يَقصد
-       المصحفَ لا دُرجَ الإعدادات. ولا يُبنى حتّى يُلمَس. */
-    if (App.Packs && App.Packs.pane) {
+    /* كان المحتوى لسانًا هنا بحُجّةِ أنّ مَن أرادها يَقصد المصحف.
+       والحُجّةُ انتقضت: التحميلُ والتخزينُ ضبطٌ تقنيٌّ يُفعَل مرّةً،
+       ولا يُفعَل كلَّ يوم. وكان ضبطُ التخزينِ مقسومًا على ثلاثةِ
+       مواضع — ههنا، و«المظهر ← المصحف»، و«بياناتي» — فيَتيه
+       طالبُه. وأسوأُ من ذلك أنّ ‎App.Packs.gate‎ تُرسل إلى
+       ‎settings?tab=pack‎ ولا لسانَ بهذا المفتاحِ في الإعدادات، فيَقع
+       الطالبُ في «حسابي» صامتًا. فنقلُه يَسُدّ الحفرةَ ويَجمع
+       الشتيت. (انظر ‎95-settings.js‎.) */
+    if (!App.hudu() && App.Packs && App.Packs.pane) {
       tabs.push({ key:'pack', label:'تحميلُ المصحف', icon:'page',
                   render:function () { return App.Packs.pane(); } });
     }
@@ -17782,8 +17804,11 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     bar.appendChild(App.el('h1', 'h1 bar-t', 'سمِّع'));
     w.appendChild(bar);
 
-    w.appendChild(App.el('p', 'body sm-lead',
-      'من حفظك، بلا منهجٍ ولا موعد. اختر مدًى، ثمّ اختر كيف تُسمِّعه.'));
+    /* والسطرُ يَختلف باختلافِ ما تَحتَه: إن كان المدى مطويًّا فلا
+       يُقال «اختر مدًى» ثمّ يُخبَّأ عنه الاختيار. */
+    w.appendChild(App.el('p', 'body sm-lead', App.hudu()
+      ? 'من حفظك، بلا منهجٍ ولا موعد.'
+      : 'من حفظك، بلا منهجٍ ولا موعد. اختر مدًى، ثمّ اختر كيف تُسمِّعه.'));
 
     /* ══ المدى ════════════════════════════════════════════════════
        «نريد أن نُطوّر أيقونةَ سماع: لا تكون صفحةً واحدةً فقط، بل
@@ -17799,6 +17824,7 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     var cur = todayPage() || lastPage() || 1;
     var mode = 'page';
     var R = { from: cur, to: cur, s: 0, a1: 0, a2: 0 };
+    var ON_RANGE = null;   /* يُوقَظ سطرُ الموضعِ عند تبدّلِ المدى */
 
     var card = App.el('section', 'card sm-pick');
 
@@ -17827,7 +17853,19 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     place.setAttribute('aria-live', 'polite');
     card.appendChild(place);
 
-    w.appendChild(card);
+    /* ══ المدى مطويٌّ حتّى يُطلَب ══════════════════════════════════
+       كانت هذه الشاشةُ استمارةً قبل العمل: أربعةُ ألسنةٍ وقائمةٌ
+       منسدلةٌ فيها أربعُ مئةٍ وستُّ مئةٍ وأربعةُ خيارات، ثمّ زرّان.
+       وهي الشاشةُ الوحيدةُ في التطبيقِ التي تَفيض عن الشاشةِ
+       الواحدة (مئةٌ وأربعٌ وثلاثون نقطةً قيسَت).
+
+       والقائمةُ مُهيَّأةٌ أصلًا على صفحةِ اليوم، فالمبتدئُ لا يَحتاج
+       فتحَها البتّة: يَضغط «سمِّع» فيُسمِّع ما حفظَه اليوم. فالزرّانِ
+       يَصعدان، والمدى يَنزل خلفَ سطرٍ هادئ لمن أراد غيرَ يومِه.
+
+       وهذا بعينِه نمطُ صحيفةِ الاختبار («اقتراحُنا… ابدأ بهذا» ثمّ
+       «أو اختَرْ بنفسك») — نمطٌ في التطبيقِ يُستعار لا يُخترَع. */
+    if (!App.hudu()) w.appendChild(card);
 
     /* ── بناءُ الحقولِ على حسبِ الباب ───────────────────────────── */
     function sel(id, items, val, onch) {
@@ -17943,7 +17981,40 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
       };
       acts.appendChild(bSam);
     }
+    if (App.hudu()) {
+      /* موضعُ القراءةِ فوقَ الزرَّين: لا يُطلَب منه أن يَضغط قبل أن
+         يَعلمَ ما الذي سيُسمِّعه. */
+      var now = App.el('p', 'small sm-now');
+      now.setAttribute('aria-live', 'polite');
+      w.appendChild(now);
+      var sync = function () {
+        now.textContent = (R.to > R.from)
+          ? 'صفحة ' + ar(R.from) + ' إلى ' + ar(R.to)
+          : 'صفحة ' + ar(R.from) + ' \u00b7 ' + placeLine(R.from);
+      };
+      sync();
+      /* ولا ‎App.on_‎ ههنا: مُستمِعٌ عامٌّ يُسجَّل في كلِّ رسمٍ
+         للشاشةِ ولا يُرفَع، فيَتراكم. والإحالةُ المحلّيّةُ تَموت
+         بموتِ الشاشة. */
+      ON_RANGE = sync;
+    }
     w.appendChild(acts);
+
+    if (App.hudu()) {
+      var more = App.el('button', 'sm-more');
+      more.type = 'button';
+      more.textContent = 'أو اخترْ مدًى آخر';
+      more.setAttribute('aria-expanded', 'false');
+      more.onclick = function () {
+        var open = card.hidden;
+        card.hidden = !open;
+        more.setAttribute('aria-expanded', open ? 'true' : 'false');
+        more.textContent = open ? 'أخفِ الاختيار' : 'أو اخترْ مدًى آخر';
+      };
+      w.appendChild(more);
+      card.hidden = true;
+      w.appendChild(card);
+    }
 
     /* ── ما زُلّ فيه ──
        أنفعُ ما في هذه الشاشة: موضعٌ أخطأتَ فيه مرّةً أحقُّ بوقتِك
@@ -17967,6 +18038,7 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
       var tail = n === 1 ? placeLine(R.from)
         : 'صفحة ' + ar(R.from) + ' إلى ' + ar(R.to);
       place.textContent = head + ' · ' + tail;
+      if (ON_RANGE) ON_RANGE();
 
       var lbl = n === 1 ? 'صفحة ' + ar(R.from)
                         : 'الصفحات ' + ar(R.from) + ' إلى ' + ar(R.to);
@@ -18014,7 +18086,17 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
       '.sm-slip{display:flex;align-items:center;gap:10px;width:100%;text-align:start}',
       '.sm-slip-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}',
       '.sm-slip-t .small{color:var(--ink-mut)}',
-      '.sm-more{margin:2px 0 0}'
+      '.sm-more{margin:2px 0 0}',
+      /* سطرُ الموضعِ فوقَ الزرَّين: يُقرَأ ولا يُزاحم */
+      '.sm-now{margin:0;color:var(--ink-mut);text-align:center}',
+      /* وسطرُ «أو اخترْ مدًى آخر» بابٌ هادئٌ لا زرٌّ ثالث: لو صِيغ
+         زرًّا لَصار الاختيارُ فعلًا ثالثًا يُزاحم الفعلَين. */
+      'button.sm-more{display:block;width:100%;background:none;border:0;',
+      '  color:var(--ink-mut);font:inherit;font-size:13.5px;',
+      '  min-height:var(--tap);cursor:pointer;',
+      '  text-decoration:underline;text-underline-offset:4px;',
+      '  text-decoration-color:var(--line)}',
+      'button.sm-more:hover{color:var(--ink)}'
     ].join('\n');
     document.head.appendChild(el);
   }
@@ -24446,11 +24528,17 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     /* زرّانِ في صفٍّ واحد: صفّانِ يَأكلان مئةً وعشرين بكسلًا
        ولا يَزيدان القارئَ شيئًا. و«كاملةً» حَشوٌ يُطيل الاسم. */
     var acts = el('div', 'pr-acts');
-    var go2 = el('button', 'btn btn-pri');
-    go2.type = 'button';
-    go2.textContent = 'خريطةُ مصحفي';
-    go2.onclick = function () { App.go('mushaf'); };
-    acts.appendChild(go2);
+    /* و«خريطةُ مصحفي» زرٌّ رئيسٌ يُرسل إلى «المصحف» — وهو لسانٌ
+       قائمٌ في الشريطِ السفليِّ تحتَ إصبعِه في اللحظةِ نفسِها.
+       بابان لشيءٍ واحدٍ في شاشةٍ واحدة، وأحدُهما يَصبغ نفسَه بلونِ
+       الفعلِ الأهمِّ في الشاشة. فيُرفَع ويَبقى الشريط. */
+    if (!App.hudu()) {
+      var go2 = el('button', 'btn btn-pri');
+      go2.type = 'button';
+      go2.textContent = 'خريطةُ مصحفي';
+      go2.onclick = function () { App.go('mushaf'); };
+      acts.appendChild(go2);
+    }
     PANE.now.appendChild(acts);
 
     /* ٧ · المشاركة، إن حُزمت وحدتُها */
@@ -24467,22 +24555,30 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
 
     LAST = { now: PANE.now, kinds: PANE.kinds, grow: PANE.grow };
 
-    wrap.appendChild(App.seg([
+    var tb = [
       { key: 'now',   label: 'خلاصتي', icon: 'chart',
         render: function () { return PANE.now; } },
       { key: 'kinds', label: 'الأنواع', icon: 'target',
         render: function () { return PANE.kinds; } },
       { key: 'grow',  label: 'مواظبتي', icon: 'review',
         render: function () { return PANE.grow; } },
-      /* الاختبارُ لسانٌ هنا لا بابٌ في الإعدادات: ثمرتُه قياسٌ —
-         درجةٌ لكلِّ جزءٍ وأضعفُ ما عندك — وذاك بابُ «تقدُّمي» بعينه.
-         ولا يُبنى لوحُه إلّا حين يُلمَس لسانُه، فلا يُحسَب ثمنُه على
-         من جاء يَنظر خلاصتَه. */
-      { key: 'exam',  label: 'اختبِرني', icon: 'target',
+    ];
+    /* وكان الاختبارُ لسانًا رابعًا ههنا بحُجّةِ أنّ ثمرتَه قياس.
+       والحُجّةُ صحيحةٌ والموضعُ زائد: للاختبارِ خمسةُ أبوابٍ في
+       التطبيق (سمِّع · تقدُّمي · الأجزاء · الخريطة · وضعُ الطريق)
+       وكلُّها تَؤول إلى صحيفةٍ واحدة. وهذا البابُ أضعفُها: يَعرض
+       استمارةً مصغّرةً تسأل الجزءَ وعددَ الأسئلة، ثمّ تُعيدها
+       الصحيفةُ كاملةً — فالسؤالُ مرّتان. ويَزيد لسانًا رابعًا في
+       شاشةٍ ألسنتُها ثلاثة. والبابُ باقٍ في «سمِّع» حيث يَقصده
+       مَن أراد أن يُسمِّع. */
+    if (!App.hudu()) {
+      tb.push({ key: 'exam',  label: 'اختبِرني', icon: 'target',
         render: function () {
           return App.Exam ? App.Exam.pane() : App.el('div');
-        } }
-    ], { cls: 'pr-seg', start: TAB, onchange: function (k) { TAB = k; } }));
+        } });
+    }
+    wrap.appendChild(App.seg(tb,
+      { cls: 'pr-seg', start: TAB, onchange: function (k) { TAB = k; } }));
 
     return wrap;
   }
@@ -25255,6 +25351,21 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
       box.appendChild(trow);
       box.appendChild(krow);
 
+      /* وبابُ ختمةِ التلاوةِ ثالثُهما: الثلاثةُ ضبطُ منهجٍ يُفعَل
+         مرّةً — ما أحفظ، وإلى أين، وبِمَ أتلو. وكان بابُها في شاشةِ
+         المصحفِ يُعيد على المبتدئِ سؤالَي البدايةِ بمصطلحاتٍ أثقل.
+         ويَبقى في المصحفِ سطرُ «ختمتي» لمن بَدأها. */
+      if (App.hudu() && App.Khatma) {
+        var xrow = App.el('button', 'st-row st-khatma');
+        xrow.type = 'button';
+        xrow.innerHTML = ic(['book'], 18);
+        xrow.appendChild(txt('span', 'st-row-t',
+          App.Khatma.plan() ? 'ختمةُ التلاوة' : 'ابدأْ ختمةً للتلاوة'));
+        xrow.appendChild(txt('span', 'st-row-c', '›'));
+        xrow.onclick = function () { App.go('khatma'); };
+        box.appendChild(xrow);
+      }
+
       /* لا شرحَ لما لا يُسأل عنه: الحافظُ جاء ليَحفظ ويُراجع، لا ليَقرأ
          أين يُخزَّن اسمُه. */
       return out;
@@ -25970,12 +26081,22 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     }
 
     /* ═══ الألسنة ═════════════════════════════════════════════════ */
-    wrap.appendChild(App.seg([
+    /* ولسانُ المحتوى مفتاحُه ‎pack‎ لا غير: ‎App.Packs.gate‎ تُرسل
+       إلى ‎settings?tab=pack‎ منذ زمن، وكان اللسانُ قد انتقل إلى
+       شاشةِ المصحفِ فصار المرسَلُ إليه عدمًا — يَقع الطالبُ في
+       «حسابي» بلا لوحٍ ولا رسالة. فعودتُه بهذا المفتاحِ بعينِه
+       تُغلق البابَ المفتوحَ على الفراغ. */
+    var tabs = [
       { key: 'me',    label: 'حسابي',      icon: 'user',    render: paneAccount },
       { key: 'id',    label: 'المظهر',      icon: 'user', render: paneIdentity },
       { key: 'data',  label: 'بياناتي',     icon: 'page',    render: paneData },
       { key: 'about', label: 'عن التطبيق', icon: 'info',    render: paneAbout }
-    ], {
+    ];
+    if (App.hudu() && App.Packs && App.Packs.pane) {
+      tabs.splice(3, 0, { key: 'pack', label: 'المحتوى', icon: 'download',
+                          render: function () { return App.Packs.pane(); } });
+    }
+    wrap.appendChild(App.seg(tabs, {
       start: TAB,
       onchange: function (k) {
         TAB = k;
@@ -26688,18 +26809,40 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     return w;
   }
 
+  /* ── موضعُ البطاقةِ في الإعدادات ────────────────────────────────
+     كانت تُعلَّق على ‎#pane .segpane > *‎ — أيْ على أوّلِ ولدٍ في
+     اللوحِ المفتوحِ أيًّا كان. فتَنزل في ذيلِ كلِّ لسانٍ من الأربعة:
+     في «بياناتي» و«عن التطبيق» وليست منهما في شيء. فبطاقةٌ واحدةٌ
+     ظهرت أربعَ مرّاتٍ في شاشةٍ واحدة.
+
+     وموضعُها «المظهر»: وضعُ الطريقِ يَطوي الأبوابَ ولا يَمَسُّ
+     بياناتٍ ولا منهجًا — فهو من هيئةِ التطبيقِ لا من حسابِ صاحبِه.
+     ويُعاد التعليقُ عند تبدّلِ اللسانِ لأنّ اللوحَ يُبنى حينَ يُلمَس
+     لا حينَ تُرسَم الشاشة. */
+  var AT_SET = false;
+
+  function hangSwitch() {
+    var host;
+    if (App.hudu()) {
+      var p = document.querySelector('#pane .segpane[data-seg="id"]');
+      host = p && p.firstElementChild;
+    } else {
+      host = document.querySelector('#pane .segpane > *') ||
+             document.getElementById('pane');
+    }
+    if (host && !host.querySelector('.tq-sw')) host.appendChild(switchCard());
+  }
+
+  App.on_('seg', function () { if (AT_SET) hangSwitch(); });
+
   /* ── الشاشة ──────────────────────────────────────────────────── */
   App.on_('drawn', function (d) {
     if (!d) return;
     styleOnce();
     maskSoon();
 
-    if (d.name === 'settings') {
-      var host = document.querySelector('#pane .segpane > *') ||
-                 document.getElementById('pane');
-      if (host && !host.querySelector('.tq-sw')) host.appendChild(switchCard());
-      return;
-    }
+    AT_SET = (d.name === 'settings');
+    if (AT_SET) { hangSwitch(); return; }
 
     if (d.name !== 'home') return;
 
@@ -28132,6 +28275,14 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     var pane = document.getElementById('pane');
     if (!pane || pane.querySelector('.kh-door')) return;
     var p = plan();
+    /* ومَن لا ختمةَ له لا يُعرَض عليه إنشاؤها ههنا: الشاشةُ التي
+       تُفتَح استمارةُ إعدادٍ تسأل «من أين تبدأ؟» و«كم تقرأ في
+       اليوم؟» — وهما سؤالا شاشاتِ البدايةِ بعينِهما بمصطلحاتٍ
+       أثقل (حزب، ربعُ حزب). فيَظنُّ المبتدئُ أنّه أخطأ في جوابِه
+       الأوّل. فبابُ الإنشاءِ انتقل إلى «الإعدادات ← حسابي» بجوارِ
+       «إعدادُ الوِرد»، ويَبقى ههنا سطرُ «ختمتي» لمن بَدأها —
+       فذاك عملٌ يوميٌّ لا إعداد. */
+    if (!p && App.hudu()) return;
     var r = p && wird(p);
     var b = App.el('button', 'btn btn-ghost btn-block kh-door');
     b.type = 'button';
