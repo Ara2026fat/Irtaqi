@@ -21,6 +21,7 @@
 import pathlib
 import re
 import sys
+import shutil
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -120,6 +121,28 @@ def gen_function():
     out.write_text(head + body + tail)
     print('  functions/api/[[path]].js  ← api/worker.js')
 
+# ══ حِزَمُ التنزيلِ تَتبع البناءَ ولا تَتخلّف ═══════════════════════
+# ‎build.py‎ يَكتب ‎data/*.json‎ في مجلّدِ المصدر، وهذا المستودعُ نسخةٌ
+# منها تُرفَع مع الحزمة. وكانت تُنسَخ باليدِ مرّةً ثمّ تُنسى — فبقيت
+# ههنا نسخةٌ من ٣ ديسمبر بينما نصُّ النواةِ في ‎index.html‎ قد صُحِّح.
+# فمَن نزَّل المصحفَ قرأ النصَّ القديمَ ومَن لم يُنزِّلْه قرأ الجديد.
+# وما يُنسى يُزال لا يُتذكَّر: يُنسَخ في كلِّ نشرةٍ ويُقابَل حجمُه.
+def copy_data():
+    src = pathlib.Path(__file__).resolve().parent.parent / 'irtaqi' / 'data'
+    if not src.is_dir():
+        print('  ⚠ لم أجد data في مجلّدِ المصدر — لم تُحدَّث الحِزَم')
+        return
+    dst = pathlib.Path('data'); dst.mkdir(exist_ok=True)
+    for f in sorted(src.glob('*.json')):
+        t = dst / f.name
+        old = t.stat().st_size if t.exists() else 0
+        if old == f.stat().st_size and t.exists() and t.read_bytes() == f.read_bytes():
+            continue
+        shutil.copy2(f, t)
+        print('  data/%s  %.0f ← %.0f ك.ب' % (f.name, f.stat().st_size / 1024, old / 1024))
+
+
 if __name__ == '__main__':
     gen_function()
+    copy_data()
     raise SystemExit(main())
