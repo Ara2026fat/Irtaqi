@@ -1985,6 +1985,23 @@ body::after{
    قاعدةً ههنا. وكان ههنا سطرٌ يُثبّت position:relative على .sheet —
    وهو يُبطِل fixed الذي تقوم عليه الصحائفُ كلُّها، فحُذِف. */
 
+/* ══ طبقةُ الزَّين · النقشُ هامشًا لا ورقَ جدران ═══════════════════
+   القطعُ أعلاه ١٩٠ و٢١٠ و٩٦ بكسلًا، وعرضُ الهاتفِ ٣٩٠ — أي أنّ
+   القطعةَ الواحدةَ نصفُ الشاشة. فتُرى خواتمَ ضخمةً مقطوعةً تَزحف
+   تحتَ البطاقات، وتُزاحم ما كُتب لا تُزيّنه.
+
+   وهامشُ المصحفِ شريطٌ ضيّقٌ على حافّةِ الورقةِ لا يَدخل في المتن.
+   فيُصغَّر النقشُ ويُدفَع إلى الحافّةِ الخارجيّة. ولا يُعاد رسمُ
+   القناعِ ههنا: مقاسُه وموضعُه طويلتانِ مستقلّتانِ عن المختصَر،
+   فيُستبدَلانِ وحدَهما ويَبقى الرسمُ واحدًا. */
+html[data-zayn] body::after{
+  opacity:.085;
+  -webkit-mask-size:30px 30px, 24px 24px, 24px 24px;
+          mask-size:30px 30px, 24px 24px, 24px 24px;
+  -webkit-mask-position:calc(100% - 5px) 21vh, 5px 44vh, calc(100% - 5px) 68vh;
+          mask-position:calc(100% - 5px) 21vh, 5px 44vh, calc(100% - 5px) 68vh;
+}
+
 /* ══ 24-murshid.css ══ */
 /* ══ 24-murshid.css — كِسوةُ المُرشِد ═════════════════════════════
 
@@ -3146,6 +3163,20 @@ html[data-mode="light"] .brandbar .appmark{
    و‎fitScreen‎ يَرفع المقياسَ بقدرِ ما ضُمّ، فيَثبت الهدفُ على
    الزجاجِ مهما صَغُر ما حولَه. */
 
+/* ══ طبقةُ الزَّين · لوحُ الشعارِ في الليل ═══════════════════════
+   ‎.appmark‎ في ‎20-shell.css‎ تُثبّت ‎background:#FAF4E6‎ بلا قاعدةٍ
+   ليليّة. وتعليقُها يَقول «بطاقةٌ مطبوعةٌ لا رقعةٌ مُقحَمة» — وهي
+   في الليلِ رقعةٌ مُقحَمةٌ بعينِها: مستطيلٌ أبيضُ ناصعٌ في صدرِ
+   شاشةٍ زمرّديّة. فيُجعَل لوحًا مذهَّبًا على أرضِ الليلِ نفسِها. */
+html[data-zayn][data-mode="dark"] .appmark{
+  /* ولا يُجعَل اللوحُ داكنًا: الشعارُ نفسُه أخضرُ داكنٌ وذهب، فلو
+     أُظلم ما تحته لَغاب — جرّبتُه فغاب. فالورقُ يَبقى ورقًا ويُطفَأ
+     بياضُه بمزجِه بأرضِ الليل، ويُحَدّ بشعيرةٍ ذهبيّةٍ فيُقرأ لوحًا
+     مذهَّبًا لا رقعةً مقصوصة. */
+  background:color-mix(in srgb, #FAF4E6 88%, var(--surface));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--gold) 46%, transparent);
+}
+
 /* ══ 96-00-sahih.css ══ */
 /* ══ كسوةُ التجربة — أنماطُ ما يُجرَّب قبل أن يُنقَل ═════════════
    هذا الملفُّ في ‎skin/‎ فلا يَدخل الحزمةَ المنشورة، إنّما ‎SKIN.html‎
@@ -3263,12 +3294,81 @@ html[data-mode="light"] .brandbar .appmark{
   margin-block-end:8px;
 }
 .nd-hush{ display:none !important }
+
+/* ══════════════════════════════════════════════════════════════════
+   طبقةُ الزَّين — ‎html[data-zayn]‎، تُرفَع في ‎SKIN.html‎ وحدَها
+   ──────────────────────────────────────────────────────────────────
+   سأل صاحبُ التطبيق عن «صفةٍ جماليّةٍ إبداعيّةٍ في طريقةِ العرض».
+   والجوابُ ليس هويّةً جديدةً تُخترَع: معجمُ هذا التطبيقِ البصريُّ
+   تامٌّ عنده في صفحةِ المصحفِ — جدولٌ مزدوجٌ وورقٌ دافئٌ وذهبٌ —
+   ومحبوسٌ فيها. فهذه الطبقةُ تُطلِقه إلى سائرِ الشاشات.
+
+   وشرطُها شرطُ صاحبِها: شاشةٌ واحدةٌ بلا نزول. فما زادَه الذهبُ
+   في البطاقةِ رَدَّه إصلاحُ صفِّ المواظبةِ من الأسفل.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ١ · الجدولُ المزدوجُ بدلَ الحافّة ─────────────────────────────
+   كانت البطاقةُ ظلًّا بلا حدّ، كبطاقةِ أيِّ تطبيق. وجدولُ المصحفِ
+   ثلاثُ طبقات: ذهبٌ، ففرجةُ ورقٍ، فذهبٌ أخفّ. وهي ‎inset‎ ثلاثةٌ
+   في ظلٍّ واحد — بلا عنصرٍ يُضاف ولا ارتفاعٍ يُستهلَك. */
+html[data-zayn] .nd{
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent),
+    inset 0 0 0 3.5px var(--surface),
+    inset 0 0 0 4.5px color-mix(in srgb, var(--gold) 28%, transparent),
+    0 1px 2px -1px var(--shade-1),
+    0 14px 30px -20px var(--shade-3);
+}
+
+/* ٢ · الفعلُ سَرلوحٌ والرقمُ بطل ────────────────────────────────
+   الفعلُ يُعلَم سلفًا، والرقمُ هو السؤال. فيُقلَب المقياس. */
+html[data-zayn] .nd-verb{
+  display:flex; align-items:center; gap:10px;
+  font-size:17px; font-weight:700; color:var(--gold-ink, var(--gold));
+  letter-spacing:.01em;
+}
+html[data-zayn] .nd-verb::before,
+html[data-zayn] .nd-verb::after{
+  content:""; flex:1 1 auto; height:1px;
+  background:color-mix(in srgb, var(--gold) 38%, transparent);
+}
+html[data-zayn] .nd-what{
+  display:flex; align-items:baseline; justify-content:center;
+  gap:9px; margin-block-start:6px;
+  font-size:17px; color:var(--ink-mut);
+}
+html[data-zayn] .nd-num{
+  font-style:normal; font-weight:400; font-size:52px; line-height:1.05;
+  color:var(--gold-ink, var(--gold));
+  font-variant-numeric:tabular-nums;
+}
+html[data-zayn] .nd-place{ text-align:center }
+html[data-zayn] .nd-go{ margin-block-start:13px }
+
+/* ٣ · الفاصلةُ وردةٌ لا شرطة ────────────────────────────────────
+   الشعيرةُ تَقطع، والوردةُ تَفصل وتُزيّن. وهي علامةُ الوقفِ في
+   المصحفِ بعينِها. */
+html[data-zayn] .nd-then{
+  position:relative; border-block-start:0;
+  margin-block-start:16px; padding-block-start:13px;
+}
+html[data-zayn] .nd-then::before{
+  content:""; position:absolute; inset-block-start:0;
+  inset-inline:0; height:1px;
+  background:linear-gradient(90deg,
+    var(--hair-2) 0 42%, transparent 42% 58%, var(--hair-2) 58% 100%);
+}
+html[data-zayn] .nd-then::after{
+  content:"✻"; position:absolute; inset-block-start:-9px;
+  inset-inline-start:50%; transform:translateX(50%);
+  font-size:13px; line-height:1; color:var(--gold);
+}
 </style>
 </head>
 <body>
 <main id="app" role="main"></main>
 <nav id="nav" aria-label="التنقّل الرئيس"></nav>
-<script>window.__BUILD={v:"1.85",at:"2026-12-04T23:51:42+03:00"};</script>
+<script>window.__BUILD={v:"1.86",at:"2026-12-05T00:50:34+03:00"};</script>
 <script>
 /* ══ 00-core.js ══ */
 /* ═══════════════════════════════════════════════════════════════════
@@ -4083,6 +4183,21 @@ App.mark = function (size, cls) {
    ويَرفعه ‎skin/40-hudu.js‎، وليس في ‎src‎ من يَرفعه. */
 App.hudu = function () {
   try { return !!window.__HUDU; } catch (e) { return false; }
+};
+
+/* ══ الزَّين — طبقةٌ بصريّةٌ تُجرَّب قبل أن تُشحَن ═══════════════
+   سأل صاحبُ التطبيق: «ما الذي نَستطيع فعلَه لإكسابِ التطبيقِ صفةً
+   جماليّةً إبداعيّةً في طريقةِ العرض؟» فكان الجوابُ أنّ الجمالَ
+   عنده محبوسٌ في صفحةِ المصحفِ وحدَها — جدولٌ مزدوجٌ وورقٌ دافئ —
+   وما حولَها بطاقاتُ هاتف. فهذه الطبقةُ تَنقل ما في المصحفِ إلى
+   سائرِ الشاشات، ولا تَخترع هويّةً جديدة.
+
+   ومفتاحُها مستقلٌّ عن ‎hudu‎ عمدًا: الطبقتانِ معروضتانِ عليه معًا،
+   فله أن يَرضى عن إحداهما ويَرُدَّ الأخرى. ويَرفعه
+   ‎skin/41-zayn.js‎، ويَضع معه ‎data-zayn‎ على الجذرِ لتَبلغه
+   الأنماطُ التي لا تَقرأ جافاسكربت. */
+App.zayn = function () {
+  try { return !!window.__ZAYN; } catch (e) { return false; }
 };
 
 App.fitScreen = function (host) {
@@ -25065,7 +25180,13 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     '#settings .st-meta .ico{flex:none;color:var(--gold)}',
     '#settings .st-field{display:block}',
     '#settings .st-field > span{display:block;font-size:14px;color:var(--ink-mut);margin:0 0 7px}',
-    '#settings input.st-in{display:block;width:100%;box-sizing:border-box;min-height:50px;' +
+    /* ‎max(50px, var(--tap))‎ لا ‎50px‎: حين يَفيض اللوحُ يَضُمّه
+       ‎snug()‎ بتصغيرٍ يَرفع ‎--tap‎ ليَبقى هدفُ اللمسِ أربعًا
+       وأربعين على الشاشة. والقِيَمُ الحرفيّةُ لا تَعلم بذلك فتَنزل
+       تحتَه — نزل هذا إلى ٤٣ حين طال نصُّ بطاقةِ البدايةِ المُيسَّرة،
+       وردَّه ‎qa/check.py‎. والخمسونَ تَبقى هي الأصلَ في السَّعة. */
+    '#settings input.st-in{display:block;width:100%;box-sizing:border-box;' +
+      'min-height:max(50px,var(--tap));' +
       'padding:12px 14px;font-family:inherit;font-size:17px;font-weight:600;color:var(--ink);' +
       'background:var(--surface-2);border:1.5px solid var(--hair);border-radius:var(--r-md);' +
       'transition:border-color var(--mid) var(--ease)}',
@@ -26603,7 +26724,28 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
 
     var big = App.el('b', 'nd-big');
     big.appendChild(App.el('span', 'nd-verb', a.v));
-    big.appendChild(App.el('span', 'nd-what', where(por)));
+    /* ══ الرقمُ بطلُ الشاشة ═══════════════════════════════════════
+       «احفظْ» بثلاثين بكسلًا و«صفحة ٥٨٣» بواحدٍ وعشرين: أي أنّ
+       أكبرَ ما في الشاشةِ هو ما يَعلمه الطالبُ سلفًا. وهو لم يَأتِ
+       يَسأل أيُحفَظ أم يُراجَع، إنّما يَسأل: **أيّ صفحة؟**
+       فيَنزل الفعلُ سَرلوحًا ويَصعد الرقم. وفي المصحفِ شاهدُه:
+       رقمُ الآيةِ وردةٌ مذهَّبةٌ لا رقمٌ في السطر.
+       ولا يُفرَّق الرقمُ إلّا حين يَكون واحدًا يُشار إليه؛ وإلّا
+       فالمدى هو الخبرُ، ويُقال كما كان. */
+    if (App.zayn()) {
+      var what = App.el('span', 'nd-what');
+      what.appendChild(document.createTextNode('صفحة '));
+      what.appendChild(App.el('i', 'nd-num', ar(por.from)));
+      if (por.solid && por.n > 1) {
+        what.appendChild(document.createTextNode(' إلى ' + ar(por.to)));
+      } else if (!por.solid) {
+        what.appendChild(document.createTextNode(
+          ' · ' + (por.n <= 10 ? ar(por.n) + ' صفحات' : ar(por.n) + ' صفحة')));
+      }
+      big.appendChild(what);
+    } else {
+      big.appendChild(App.el('span', 'nd-what', where(por)));
+    }
     w.appendChild(big);
 
     var pl = place(por.from);
@@ -26825,8 +26967,10 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
     var w = App.el('section', 'card tq-news');
     w.appendChild(App.el('b', '', 'واظبتَ سبعةَ أيّام'));
     w.appendChild(App.el('p', 'small',
-      'فُتحت لك الأبوابُ التي كانت مطويّة: التسميعُ بابًا مستقلًّا، '
-      + 'ولوحةُ تقدُّمك، وحلقتُك. وهي أسفلَ الشاشة.'));
+      /* بأسمائها كما يَقرؤها على شاشتِه، لا بوصفٍ لها: «لوحةُ
+         تقدُّمك» تُفهَم بعد نظر، و«تقدُّمي» يَراها بإبهامِه. */
+      'وقد عاد لك ما كان مُخفًى: «سمِّع» و«تقدُّمي» و«حلقتي» — '
+      + 'تَجدها أسفلَ الشاشة.'));
     return w;
   }
 
@@ -26854,19 +26998,38 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
   /* وبابٌ ثانٍ في الإعدادات: هناك يَبحث الناسُ عن المفاتيح، وهي
      تُبلَغ من كلِّ شاشةٍ من أعلى الزاوية. ويَعمل في الاتّجاهَين،
      فمَن أغلق الوضعَ له أن يَعود إليه. */
+  /* ══ الاسمُ والشرح ═══════════════════════════════════════════════
+     كان اسمُه «وضعَ الطريق» وشرحُه «يَطوي التطبيقَ على بابٍ واحدٍ
+     كلَّ يوم: لسانانِ أسفلَ الشاشةِ وبطاقةٌ واحدة». فقال صاحبُ
+     التطبيق: «هذه تَحتاج إلى إعادةِ صياغة… حتّى معناها ما هو مفهومٌ
+     أصلًا». وصدق، وفيها ثلاثُ عِلَل:
+
+     · «وضعُ الطريق» اسمٌ لا يَدلّ: أيُّ طريق؟ وإلى أين؟
+     · «لسانان» و«بطاقة» كلامُ صانعِ التطبيقِ لا كلامُ الطالب. وهو
+       لا يَعرف أنّ ما تحتَ إبهامِه يُسمّى لسانًا.
+     · ولم يُذكَر لِمَن هو، ولا أنّه يَنتهي وحدَه بعد سبعةِ أيّام —
+       وذاك أهمُّ ما في البابِ وأدعى إلى دخولِه بلا خوف.
+
+     والاسمُ الآن «البدايةُ المُيسَّرة»: يَصف الحالَ لا الاستعارة،
+     ولا يَصِم صاحبَه بالجهل كما يَصِمه «وضعُ المبتدئ». والشرحُ
+     يَقول ما يُخفى وما يَبقى ومتى يَعود — بأسماءِ ما يَراه الطالبُ
+     على شاشتِه: وِردُه والمصحف. */
   function switchCard() {
     var road = on();
     var w = App.el('section', 'card tq-sw');
-    w.appendChild(App.el('b', 'h3', 'وضعُ الطريق'));
+    w.appendChild(App.el('b', 'h3', 'البدايةُ المُيسَّرة'));
     w.appendChild(App.el('p', 'small', road
-      ? 'التطبيقُ الآن مطويٌّ على بابٍ واحدٍ كلَّ يوم. '
-        + 'وكلُّ ما طُوي باقٍ كما هو.'
-      : 'يَطوي التطبيقَ على بابٍ واحدٍ كلَّ يوم: لسانانِ أسفلَ '
-        + 'الشاشةِ وبطاقةٌ واحدة. لا يُحذَف شيء.'));
+      ? 'التطبيقُ الآن مُيسَّر: وِردُ اليومِ والمصحفُ وحدَهما. '
+        + 'وكلُّ ما خُفِيَ باقٍ كما هو، ويَعود بعد سبعةِ أيّامٍ '
+        + 'تُسجِّل فيها وِردَك.'
+      : 'لمن هو في أوّلِ الطريق: يُخفي التطبيقُ ما لا تَحتاجه الآن، '
+        + 'ويُبقي وِردَ يومِك والمصحفَ وحدَهما. ولا يُحذَف شيء — '
+        + 'يَعود كلُّ شيءٍ بعد سبعةِ أيّامٍ تُسجِّل فيها وِردَك، '
+        + 'أو بلمسةٍ متى شئت.'));
     var b = App.el('button', 'btn btn-block tq-sw-go');
     b.type = 'button';
     b.className = 'btn btn-block tq-sw-go ' + (road ? 'btn-ghost' : 'btn-pri');
-    b.textContent = road ? 'أظهرْ كلَّ الأبواب' : 'ابدأْ وضعَ الطريق';
+    b.textContent = road ? 'أظهِرْ كلَّ الأبواب' : 'ابدأْ مُيسَّرًا';
     b.onclick = road ? leave : enter;
     w.appendChild(b);
     return w;
@@ -28401,6 +28564,30 @@ if (window.App && window.App.ownState) window.App.ownState('exam');
 (function () {
   'use strict';
   window.__HUDU = true;
+}());
+
+/* ══ 41-zayn.js ══ */
+/* ═══════════════════════════════════════════════════════════════════
+   مفتاحُ الزَّين — يُرفَع في ملفِّ التجربةِ وحدَه
+   ───────────────────────────────────────────────────────────────────
+   ملفُّ تجربةٍ لا يُشحَن مع التطبيقِ الحيّ (يُضَمّ في SKIN.html وحدَه).
+
+   طبقةٌ بصريّةٌ تَنقل معجمَ صفحةِ المصحفِ إلى سائرِ الشاشات: الجدولُ
+   المزدوجُ بدلَ الشعيرة، والرقمُ بطلَ الشاشةِ بدلَ الفعل، والنقشُ
+   هامشًا ضيّقًا بدلَ ورقِ الجدران، ولوحُ الشعارِ لا يَبقى رقعةً
+   بيضاءَ في الليل.
+
+   ومفتاحُها غيرُ مفتاحِ الهدوء: الطبقتانِ معروضتانِ على صاحبِ
+   التطبيقِ معًا، فله أن يَرضى عن إحداهما ويَرُدَّ الأخرى.
+
+   و‎data-zayn‎ على الجذرِ لأنّ أكثرَ التغييرِ أنماطٌ لا تَقرأ
+   جافاسكربت — فتُكتَب في مواضعِها من ملفّاتِ الأنماطِ لا منسوخةً
+   ههنا، وتُقرأ مع ما تُعدِّله.
+   ═══════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  window.__ZAYN = true;
+  try { document.documentElement.setAttribute('data-zayn', '1'); } catch (e) {}
 }());
 
 /* ══ 50-voice.js ══ */
