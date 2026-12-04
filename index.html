@@ -3268,7 +3268,7 @@ html[data-mode="light"] .brandbar .appmark{
 <body>
 <main id="app" role="main"></main>
 <nav id="nav" aria-label="التنقّل الرئيس"></nav>
-<script>window.__BUILD={v:"1.81",at:"2026-12-04T19:17:53+03:00"};</script>
+<script>window.__BUILD={v:"1.82",at:"2026-12-04T19:44:26+03:00"};</script>
 <script>
 /* ══ 00-core.js ══ */
 /* ═══════════════════════════════════════════════════════════════════
@@ -14618,9 +14618,10 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
       return p && p.days && p.days.length;
     });
 
-    var hd = App.el('header', 'kh2-head');
-    hd.appendChild(App.el('h1', 'h1', 'خُطّتي'));
-    w.appendChild(hd);
+    /* ولا عنوانَ مستقلٌّ فوقَ شريطِ المدى: «خُطّتي» ثمّ تحتَها
+       «١٩–٢٥ جمادى الآخرة» سطرانِ يَقولان موضعَك، والأوّلُ يَعرفه
+       القارئُ إذ هو الذي فتحَه. فصار الشريطُ عنوانَها، ورُبِح
+       أربعون نقطةً للجدول. */
 
     if (!plans.length) {
       var e = App.el('article', 'card');
@@ -14640,7 +14641,154 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     return w;
   });
 
+  /* ══ وجهانِ لخُطّةٍ واحدة ══════════════════════════════════════════
+     قال صاحبُ التطبيق: «خُطّتي تكون على شكلِ جدولٍ إبداعيّ». والجدولُ
+     أنفعُ من النِّقاطِ بلا شكّ: صفٌّ لكلِّ يومٍ وعمودٌ لكلِّ نوع، فيُقرأ
+     الصفُّ فيُعلَم وِردُ اليوم، ويُقرأ العمودُ فتُرى الطريقُ كلُّها.
+
+     ولكن تسعةً وعشرين صفًّا لا تَسَعُها شاشةُ هاتفٍ بلا نزول، وهو
+     ما لا يُريده. فالجدولُ أسبوعٌ يُطوى بالسهمَين — سبعةُ صفوفٍ
+     تَسَع، وفيها ما يَحتاجه الطالبُ اليومَ وغدًا — والشهرُ كلُّه
+     يَبقى نظرةً واحدةً بلمسة.
+
+     ولا يُغنى أحدُهما عن الآخر: الجدولُ يَقول «ماذا أصنع»، والشهرُ
+     يَقول «أين أنا من شهري». */
+  var VIEW = 'week';          /* week | month */
+
   function paint(host) {
+    if (VIEW === 'week') { paintWeek(host); return; }
+    paintMonth(host);
+  }
+
+  /* المُبدِّلُ سطرٌ هادئٌ في الذيلِ لا شريطُ رقاقاتٍ في الصدر:
+     الصدرُ لأغلى ما في الشاشةِ — وهو الجدولُ نفسُه — وشريطُ
+     الرقاقاتِ كان يَأكل أربعًا وخمسين نقطةً منه فيُقطَع السبتُ
+     من آخرِ الأسبوع. */
+  function viewBar(host) {
+    var b = App.el('button', 'btn btn-quiet btn-block kh2-swap');
+    b.type = 'button';
+    b.textContent = VIEW === 'week' ? 'اعرِضِ الشهرَ كلَّه' : 'ارجِعْ إلى جدولِ الأسبوع';
+    b.onclick = function () {
+      VIEW = VIEW === 'week' ? 'month' : 'week';
+      OFF = 0; paint(host);
+    };
+    host.appendChild(b);
+  }
+
+  /* ══ الجدول: صفٌّ لكلِّ يوم، عمودٌ لكلِّ نوع ══ */
+  function paintWeek(host) {
+    host.innerHTML = '';
+
+    /* أوّلُ الأسبوعِ أحدٌ، و‎OFF‎ ههنا عدَدُ الأسابيع */
+    var a = new Date(); a.setHours(12, 0, 0, 0);
+    a.setDate(a.getDate() - a.getDay() + OFF * 7);
+    var rows = S.draw(a, 7);
+
+    var kinds = [];
+    (App.state.plans || []).forEach(function (p) {
+      if (!p || !p.days || !p.days.length) return;
+      if (kinds.indexOf(p.kind) < 0) kinds.push(p.kind);
+    });
+    kinds = ['hifz', 'tathbit', 'review', 'tilawa'].filter(function (k) {
+      return kinds.indexOf(k) >= 0;
+    });
+
+    var bar = App.el('div', 'kh2-bar');
+    bar.appendChild(navBtn('\u203A', 'الأسبوعُ السابق', function () { OFF--; paint(host); }));
+    var nm = App.el('button', 'kh2-m');
+    nm.type = 'button';
+    nm.textContent = weekName(rows);
+    nm.setAttribute('aria-label', 'ارجِعْ إلى أسبوعِ اليوم');
+    nm.onclick = function () { OFF = 0; paint(host); };
+    bar.appendChild(nm);
+    bar.appendChild(navBtn('\u2039', 'الأسبوعُ التالي', function () { OFF++; paint(host); }));
+    host.appendChild(bar);
+
+    var tb = App.el('div', 'kh2-tb');
+    tb.style.setProperty('--cols', kinds.length);
+
+    var hr = App.el('div', 'kh2-tr kh2-th');
+    hr.appendChild(App.el('span', 'kh2-td kh2-day', ''));
+    kinds.forEach(function (k) {
+      var c = App.el('span', 'kh2-td');
+      c.appendChild(App.el('i', 'kh2-dot k-' + k));
+      c.appendChild(App.el('span', '', P.KINDS[k] ? P.KINDS[k].t : k));
+      hr.appendChild(c);
+    });
+    tb.appendChild(hr);
+
+    rows.forEach(function (r) {
+      var tr = App.el('button', 'kh2-tr');
+      tr.type = 'button';
+      if (r.today) tr.classList.add('now');
+      if (r.past) tr.classList.add('was');
+
+      var dc = App.el('span', 'kh2-td kh2-day');
+      dc.appendChild(App.el('b', '', App.DAY_SHORT
+        ? App.DAY_SHORT[r.wd] : ''));
+      dc.appendChild(App.el('span', 'kh2-dn', ar(hijDay(r.date))));
+      tr.appendChild(dc);
+
+      kinds.forEach(function (k) {
+        var it = null, i;
+        for (i = 0; i < r.items.length; i++) {
+          if (r.items[i].kind === k) { it = r.items[i]; break; }
+        }
+        var c = App.el('span', 'kh2-td');
+        if (!it) {
+          c.appendChild(App.el('span', 'kh2-nil', '·'));
+        } else if (it.done) {
+          c.classList.add('ok');
+          c.appendChild(App.el('span', 'kh2-ck', '\u2713'));
+        } else if (r.past) {
+          c.classList.add('miss');
+          c.appendChild(App.el('span', 'kh2-nil', '\u2014'));
+        } else {
+          c.appendChild(App.el('span', 'kh2-pg', it.from === it.to
+            ? ar(it.from) : ar(it.from) + '–' + ar(it.to)));
+        }
+        tr.appendChild(c);
+      });
+
+      tr.setAttribute('aria-label', label(r, hijDay(r.date)));
+      tr.onclick = function () { App.sheet('khutta-day', { k: r.key, w: OFF }); };
+      tb.appendChild(tr);
+    });
+    host.appendChild(tb);
+
+    /* ولا خلاصةَ ههنا: الجدولُ يَعرض كلَّ صفحةٍ بعينها، فجمعُها
+       تحتَه تكرارٌ يُنفِق من ارتفاعٍ لا يَفضُل. */
+    viewBar(host);
+    fit();
+  }
+
+  /* وآخرُ ما يُفعَل: إن بقي فائضٌ قليلٌ ضُمّ، وأهدافُ اللمسِ تُرفَع
+     بقدرِ ما ضُمّ — وهي ‎App.fitScreen‎ نفسُها التي ضَمَّت «اليوم». */
+  function fit() {
+    setTimeout(function () {
+      var pane = document.getElementById('pane');
+      if (pane && pane.firstElementChild && App.fitScreen) {
+        App.fitScreen(pane.firstElementChild);
+      }
+    }, 0);
+  }
+
+  function hijDay(d) {
+    var p = S.hijriParts(d);
+    return p ? p.d : d.getDate();
+  }
+
+  function weekName(rows) {
+    if (!rows.length) return '—';
+    var a = S.hijriParts(rows[0].date), b = S.hijriParts(rows[rows.length - 1].date);
+    if (!a || !b) return '—';
+    var mn = S.monthName(rows[rows.length - 1].date) || '';
+    if (a.m === b.m) return ar(a.d) + '–' + ar(b.d) + ' ' + mn;
+    return ar(a.d) + ' ' + (S.monthName(rows[0].date) || '')
+         + ' – ' + ar(b.d) + ' ' + mn;
+  }
+
+  function paintMonth(host) {
     host.innerHTML = '';
     var anchor = anchorFor(OFF);
     var m = S.hijriMonth(anchor);
@@ -14728,11 +14876,13 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
     });
     if (any) host.appendChild(sum);
 
+    viewBar(host);
     var note = App.el('p', 'small kh2-note');
     note.textContent = OFF === 0
       ? 'الأيّامُ الماضيةُ ما تمّ فيها، وما بعدَها ما سيَجيء إن مضيتَ على وِردك.'
       : 'رسمٌ على وِردِك الحاليّ — يَتغيّر إن غيّرتَه.';
     host.appendChild(note);
+    fit();
   }
 
   function navBtn(ch, lab, fn) {
@@ -14762,13 +14912,15 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
   /* ══ ورقةُ اليوم ══ */
   App.screen('khutta-day', function (params) {
     styleOnce();
-    var off = +(params && params.off) || 0;
-    var m = S.hijriMonth(anchorFor(off));
-    var rows = S.draw(m.start, m.len);
-    var key = params && params.k;
-    var r = null, ix = 0, i;
-    for (i = 0; i < rows.length; i++) {
-      if (rows[i].key === key) { r = rows[i]; ix = i; break; }
+    /* اليومُ يُرسَم من مفتاحِه وحدَه، فلا تَتعلّق الصحيفةُ بعرضٍ
+       دون عرض: جدولُ الأسبوعِ وشبكةُ الشهرِ يَفتحانها سواء. */
+    var key = (params && params.k) || '';
+    var mt = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+    var r = null;
+    if (mt) {
+      var dd = new Date(+mt[1], +mt[2] - 1, +mt[3], 12, 0, 0, 0);
+      var got = S.draw(dd, 1);
+      if (got && got.length && got[0].key === key) r = got[0];
     }
 
     var w = App.el('div', 'stack-lg');
@@ -14902,7 +15054,7 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
       '  border:0;font:inherit;font-size:22px;line-height:1;color:var(--ink-mut);',
       '  cursor:pointer;border-radius:10px}',
       '.kh2-m{flex:1 1 auto;min-width:0;min-height:var(--tap);background:none;',
-      '  border:0;font:inherit;font-size:16px;font-weight:600;color:var(--ink);',
+      '  border:0;font:inherit;font-size:18px;font-weight:700;color:var(--ink);',
       '  cursor:pointer;border-radius:10px}',
       '.kh2-nav:focus-visible,.kh2-m:focus-visible,.kh2-d:focus-visible{',
       '  outline:2px solid var(--gold);outline-offset:2px}',
@@ -14950,7 +15102,47 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
       '.kh2-itx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}',
       '.kh2-itx .small{color:var(--ink-mut);margin:0}',
       '.kh2-ok{flex:0 0 auto;color:var(--k-tathbit);font-size:17px}',
+      /* ══ الجدول ══ عمودُ اليومِ ثابتٌ وبقيّتُه تَقتسم ما بقي */
+      '.kh2-swap{margin-block-start:10px;font-size:13.5px}',
+      '.kh2-tb{display:flex;flex-direction:column;gap:3px}',
+      '.kh2-tr{display:grid;grid-template-columns:4.2rem repeat(var(--cols),1fr);',
+      '  gap:3px;align-items:stretch;width:100%;min-height:var(--tap);',
+      '  padding:0;background:none;border:0;font:inherit;color:inherit;',
+      '  text-align:center;cursor:pointer}',
+      '.kh2-th{min-height:0;cursor:default;pointer-events:none}',
+      '.kh2-th .kh2-td{background:none;font-size:11.5px;color:var(--ink-faint);',
+      '  flex-direction:row;gap:4px;padding-block:2px}',
+      '.kh2-td{display:flex;flex-direction:column;align-items:center;',
+      '  justify-content:center;gap:1px;border-radius:9px;',
+      '  background:var(--surface-2);font-size:12.5px;padding:2px}',
+      /* عمودُ اليومِ سطرٌ واحدٌ لا سطران: كان «الأحد» فوق و«١٩»
+         تحتَه، فارتفع الصفُّ إلى اثنتَين وستّين نقطةً، وفاضَ
+         الأسبوعُ عن الشاشةِ بخمسٍ وستّين — وقُطِع السبتُ من آخرِه. */
+      '.kh2-day{background:none;font-size:11.5px;color:var(--ink-mut);',
+      '  flex-direction:row;gap:5px;justify-content:flex-start;',
+      '  padding-inline-start:2px}',
+      '.kh2-day b{font-size:12.5px;color:var(--ink);font-weight:600}',
+      '.kh2-dn{color:var(--ink-faint);font-size:11px}',
+      '.kh2-pg{font-variant-numeric:tabular-nums;color:var(--ink)}',
+      '.kh2-ck{color:var(--k-tathbit);font-size:14px;line-height:1}',
+      '.kh2-nil{color:var(--ink-faint)}',
+      '.kh2-td.ok{background:var(--k-tathbit-dim)}',
+      '.kh2-td.miss{background:none;border:1px dashed var(--hair)}',
+      '.kh2-tr.was{opacity:.62}',
+      '.kh2-tr.now .kh2-td{background:var(--gold-soft)}',
+      '.kh2-tr.now .kh2-day{background:none}',
+      '.kh2-tr.now .kh2-day b{color:var(--gold-lit)}',
+      '.kh2-tr:focus-visible{outline:2px solid var(--gold);outline-offset:2px;',
+      '  border-radius:10px}',
       '@media (max-height:690px){',
+      '  .kh2-swap{margin-block-start:6px}',
+      /* الفُرَجُ لا الأهداف: سبعُ فُرَجٍ بثلاثٍ تُنفِق إحدى وعشرين
+         نقطة، وبواحدةٍ تُنفِق سبعًا. وأمّا ‎min-height‎ فلا يُمَسّ —
+         جرّبتُ إنقاصَه فرَدَّه الحارسُ الثابتُ عند أربعٍ وأربعين. */
+      '  .kh2-tb{gap:1px}',
+      '  .kh2-tr{gap:2px}',
+      '  .kh2-td{font-size:11.5px;padding:0}',
+      '  .kh2-bar{margin-block-end:4px}',
       '  .kh2-bar{margin-block-end:5px}',
       '  .kh2-n{font-size:12px}',
       '  .kh2-note{display:none}',
