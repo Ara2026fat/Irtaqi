@@ -3267,7 +3267,7 @@ html[data-mode="light"] .brandbar .appmark{
 <body>
 <main id="app" role="main"></main>
 <nav id="nav" aria-label="التنقّل الرئيس"></nav>
-<script>window.__BUILD={v:"1.80",at:"2026-12-04T18:43:37+03:00"};</script>
+<script>window.__BUILD={v:"1.81",at:"2026-12-04T19:17:53+03:00"};</script>
 <script>
 /* ══ 00-core.js ══ */
 /* ═══════════════════════════════════════════════════════════════════
@@ -4453,6 +4453,18 @@ App.fitScreen = function (host) {
     return follow.concat(lead);
   }
 
+  /* أكان المنهجُ قائمًا في ذلك اليوم؟ لا يُلام الطالبُ على أيّامٍ
+     سبقت إنشاءَ منهجِه. وأقدمُ سطرٍ في سجلِّه هو مَولدُه المعلوم. */
+  function born(p, k) {
+    var first = null, x;
+    for (x in (p.log || {})) {
+      if (!Object.prototype.hasOwnProperty.call(p.log, x)) continue;
+      if (first === null || x < first) first = x;
+    }
+    if (first === null) return false;
+    return k >= first;
+  }
+
   function dueOn(p, d) {
     if (!p.days || !p.days.length) return false;
     if (p.days.indexOf(d.getDay()) < 0) return false;
@@ -4541,8 +4553,46 @@ App.fitScreen = function (host) {
               });
             }
           }
+          /* ══ ويومٌ فات ولم يُسجَّل ══════════════════════════════════
+             لا يُعرَف من السجلِّ أنّه فات: السجلُّ يَحفظ ما كان لا ما
+             كان يَنبغي. فيُسأل المنهجُ: أكان هذا اليومُ من أيّامِك؟
+             فإن كان ولا سطرَ فيه فقد فات — ولا تُذكَر صفحاتُه، إذ
+             لا سبيلَ إلى معرفةِ ما كان مرسومًا يومَها على التحقيق. */
+          if (!row.items.length) {
+            for (j = 0; j < real.length; j++) {
+              if (!real[j].days || real[j].days.indexOf(row.wd) < 0) continue;
+              if (!born(real[j], k)) continue;
+              row.missed = true;
+              break;
+            }
+          }
         } else {
           step(sim, d, keepKey, row.items);
+          /* ويومُ اليومِ وحدَه له وجهان: مرسومٌ ومُنجَز. فيُسأل
+             السجلُّ الحقيقيُّ عن كلِّ منهجٍ: أتمَّ صاحبُه نصيبَه
+             أم لا؟ — ليُقال في الخُطّةِ «تمّ» أو «لم يتمّ». */
+          if (row.today) {
+            for (var q = 0; q < row.items.length; q++) {
+              var rp = null, z;
+              for (z = 0; z < real.length; z++) {
+                if (real[z].id === row.items[q].id) { rp = real[z]; break; }
+              }
+              if (!rp) continue;
+              var got = (rp.log && rp.log[k]) || 0;
+              row.items[q].got = got;
+              row.items[q].done = !P.todayRange(rp) || got > 0;
+              /* وما تَمَّ اليومَ يُذكَر عدَدًا لا صفحاتٍ بأسمائها:
+                 السجلُّ يَحفظ العددَ ولا يَحفظ المواضع، والمحاكاةُ
+                 بعد الإنجازِ تَرسم نصيبَ الغدِ لا ما قُرئ. فكانت
+                 تَقول «تمّ ٥٩١–٥٩٢» وإنّما قُرئ ٥٨٨–٥٨٩. ولا يُقال
+                 للطالبِ عن عملِه ما لم يُسجَّل. */
+              if (got > 0) {
+                row.items[q].count = got;
+                row.items[q].from = 0;
+                row.items[q].to = 0;
+              }
+            }
+          }
         }
         out.push(row);
         d.setDate(d.getDate() + 1);
@@ -14627,14 +14677,34 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
 
       c.appendChild(App.el('span', 'kh2-n', ar(ix + 1)));
 
-      var dots = App.el('span', 'kh2-dots');
-      var seen = {};
-      r.items.forEach(function (it) {
-        if (seen[it.kind]) return;
-        seen[it.kind] = 1;
-        dots.appendChild(App.el('i', 'kh2-dot ' + (P.KINDS[it.kind] ? 'k-' + it.kind : '')));
-      });
-      c.appendChild(dots);
+      /* ══ أتَمَّ الوِردَ أم لم يُتِمّ؟ ══════════════════════════════
+         سأل صاحبُ التطبيق: «من الخُطّةِ نفسِها ممكن أنّه برضو يَكتب
+         أتممتُ الوِردَ أم لم يتمّ». وهذا تمامُ الفائدة: خُطّةٌ تُرى
+         ولا تُقرَأ منها حالُك ناقصة.
+
+         فثلاثُ حالاتٍ لا تَلتبس: ما تمّ عليه علامةٌ، وما فات
+         وفيه وِردٌ لم يُسجَّل فخانتُه مفرَّغةٌ بحدٍّ متقطّع، وما
+         هو آتٍ فنِقاطُ أنواعِه. ولا يُلام على الفائتِ بلون:
+         الحدُّ المتقطّعُ خبرٌ لا عتاب. */
+      var allDone = r.items.length > 0 && r.items.every(function (it) { return it.done; });
+      if (r.missed) c.classList.add('miss');
+      var someDone = r.items.some(function (it) { return it.done; });
+      if (allDone) c.classList.add('ok');
+      else if (someDone) c.classList.add('half');
+      else if (r.past && (r.items.length || r.missed)) c.classList.add('miss');
+
+      if (allDone) {
+        c.appendChild(App.el('span', 'kh2-tick', '\u2713'));
+      } else {
+        var dots = App.el('span', 'kh2-dots');
+        var seen = {};
+        r.items.forEach(function (it) {
+          if (seen[it.kind]) return;
+          seen[it.kind] = 1;
+          dots.appendChild(App.el('i', 'kh2-dot ' + (P.KINDS[it.kind] ? 'k-' + it.kind : '')));
+        });
+        c.appendChild(dots);
+      }
 
       c.setAttribute('aria-label', label(r, ix + 1));
       c.onclick = function () { App.sheet('khutta-day', { k: r.key, off: OFF }); };
@@ -14729,22 +14799,26 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
 
     var card = App.el('article', 'card');
     if (!r.items.length) {
-      card.appendChild(App.el('p', '', r.past
-        ? 'لم يُسجَّل في هذا اليومِ شيء.'
-        : 'يومٌ بلا وِرد — راحةٌ مقصودةٌ في منهجك.'));
+      card.appendChild(App.el('p', '', r.missed
+        ? 'كان لك وِردٌ في هذا اليومِ ولم يُسجَّل.'
+        : (r.past ? 'لم يُسجَّل في هذا اليومِ شيء.'
+                  : 'يومٌ بلا وِرد — راحةٌ مقصودةٌ في منهجك.')));
     } else {
       r.items.forEach(function (it) {
         var row = App.el('div', 'kh2-item');
         row.appendChild(App.el('i', 'kh2-dot k-' + it.kind));
         var tx = App.el('span', 'kh2-itx');
         tx.appendChild(App.el('b', '', P.KINDS[it.kind] ? P.KINDS[it.kind].t : it.kind));
-        tx.appendChild(App.el('span', 'small', it.done
-          ? 'تمّ · ' + pages(it.count)
-          : (it.from === it.to
-              ? 'صفحة ' + ar(it.from)
-              : 'صفحات ' + ar(it.from) + ' – ' + ar(it.to))));
+        var where = it.from
+          ? (it.from === it.to ? 'صفحة ' + ar(it.from)
+                               : 'صفحات ' + ar(it.from) + ' – ' + ar(it.to))
+          : pages(it.count);
+        tx.appendChild(App.el('span', 'small',
+          it.done ? 'تمّ · ' + where
+                  : (r.past ? 'لم يتمّ · ' + where : where)));
         row.appendChild(tx);
         if (it.done) row.appendChild(App.el('span', 'kh2-ok', '✓'));
+        else if (r.past) row.appendChild(App.el('span', 'kh2-no', '—'));
         card.appendChild(row);
       });
     }
@@ -14761,6 +14835,52 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
         App.go('qpage', { p: it.from, from: it.from, to: it.to });
       };
       w.appendChild(go);
+    }
+
+    /* ══ ويُسجَّل الإتمامُ من الخُطّةِ نفسِها ═══════════════════════
+       سأل صاحبُ التطبيق: «من الخُطّةِ نفسِها ممكن أنّه برضو يَكتب
+       أتممتُ الوِردَ أم لم يتمّ». فههنا يُكتَب.
+
+       ولا يُسجَّل إلّا لليوم: ما مضى يُقرَأ ولا يُكتَب. فلو فُتِح
+       بابُ تسجيلِ الفائتِ لَصار السجلُّ ما يُحبُّ الطالبُ أن يَكون
+       لا ما كان، ولا يَستبين تعثُّرٌ في سِجلٍّ يُكتَب بأثرٍ رجعيّ —
+       فتَبطل فائدةُ الخُطّةِ كلِّها. */
+    if (r.today && r.items.length) {
+      var left = r.items.filter(function (it) { return !it.done; });
+      if (left.length) {
+        var mk = App.el('button', 'btn btn-gold btn-block kh2-mark');
+        mk.type = 'button';
+        mk.style.marginBlockStart = '10px';
+        mk.textContent = left.length === r.items.length
+          ? 'أتممتُ وِردَ اليوم' : 'أتممتُ ما بَقِي';
+        mk.onclick = function () {
+          var P2 = App.Plans, n = 0;
+          (App.state.plans || []).forEach(function (pl) {
+            if (!P2.isDueToday(pl)) return;
+            var rr = P2.todayRange(pl);
+            if (rr && rr.count) { P2.markDone(pl, rr.count); n++; }
+          });
+          if (n) App.toast('تَمَّ وِردُ اليوم');
+          /* ‎App.back()‎ تَرجع إلى ما قبلَ الشهرِ لا إلى الشهرِ نفسِه،
+             فيَفقد القارئُ موضعَه بعد تسجيلِه. فيُعاد فتحُ الشهرِ
+             صراحةً ليَرى علامةَ يومِه قد نزلت. */
+          App.go('khutta');
+        };
+        w.appendChild(mk);
+      } else {
+        var dn = App.el('p', 'small kh2-alldone');
+        dn.textContent = 'تَمَّ وِردُ اليومِ كلُّه ✓';
+        w.appendChild(dn);
+        var un = App.el('button', 'btn btn-quiet btn-block kh2-undo');
+        un.type = 'button';
+        un.style.marginBlockStart = '8px';
+        un.textContent = 'تراجَعْ عن تسجيلِ اليوم';
+        un.onclick = function () {
+          (App.state.plans || []).forEach(function (pl) { App.Plans.undoToday(pl); });
+          App.go('khutta');
+        };
+        w.appendChild(un);
+      }
     }
 
     w.appendChild(shut());
@@ -14799,6 +14919,15 @@ if (window.App && window.App.ownState) window.App.ownState('slips');
       '.kh2-d.free{background:none;color:var(--ink-faint)}',
       '.kh2-d.was{opacity:.55}',
       '.kh2-d.now{border-color:var(--gold);background:var(--gold-soft)}',
+      /* تمّ · بعضُه · فات ولم يُسجَّل — ثلاثٌ لا تَلتبس بالعين */
+      '.kh2-d.ok{background:var(--k-tathbit-dim)}',
+      '.kh2-d.half{background:var(--gold-soft)}',
+      '.kh2-d.miss{background:none;border:1px dashed var(--hair)}',
+      '.kh2-d.miss .kh2-dot{opacity:.45}',
+      '.kh2-tick{font-size:11px;line-height:1;color:var(--k-tathbit)}',
+      '.kh2-no{flex:0 0 auto;color:var(--ink-faint);font-size:15px}',
+      '.kh2-alldone{margin-block-start:10px;text-align:center;',
+      '  color:var(--k-tathbit)}',
       '.kh2-n{font-size:13px;line-height:1}',
       '.kh2-dots{display:flex;gap:2px;min-height:5px}',
       '.kh2-dot{display:block;width:5px;height:5px;border-radius:50%;',
