@@ -3268,7 +3268,7 @@ html[data-mode="light"] .brandbar .appmark{
 <body>
 <main id="app" role="main"></main>
 <nav id="nav" aria-label="التنقّل الرئيس"></nav>
-<script>window.__BUILD={v:"1.84",at:"2026-12-04T23:15:45+03:00"};</script>
+<script>window.__BUILD={v:"1.85",at:"2026-12-04T23:51:42+03:00"};</script>
 <script>
 /* ══ 00-core.js ══ */
 /* ═══════════════════════════════════════════════════════════════════
@@ -8559,6 +8559,25 @@ App.fitScreen = function (host) {
 
   var DB = 'irtaqi.packs', STORE = 'p', VER = 1;
 
+  /* ══ خَتْمُ المحتوى ═════════════════════════════════════════════
+     الحِزَمُ تُخزَّن في الجهازِ مرّةً، وكان التطبيقُ يَسأل عنها
+     «أموجودةٌ؟» ولا يَسأل «أهي الأحدث؟». فلمّا صُحِّح نصُّ المصحفِ
+     في ١٫٨٤ (إملاءٌ مُؤلَّفٌ وتنوينٌ ساقط) بقي كلُّ مَن حمَّله من
+     قبلُ على النصِّ القديمِ أبدًا: الصوابُ على الخادمِ ولا يُطلَب.
+
+     فصار لكلِّ حزمةٍ خَتْمٌ هو بصمةُ ملفّاتِ البيانات، يَحقنه
+     ‎build.py‎. وعند الإقلاع: تُحمَّل المخزونةُ كما هي — فمَن لا
+     اتّصالَ له لا يَبقى بلا مصحف — ثمّ يُقابَل خَتْمُها، فإن خالف
+     جُلِبت في صمتٍ وحلّت محلَّها. ولا يُحذَف قديمٌ حتّى يَصِل
+     جديدُه.
+
+     والخَتْمُ بصمةُ البياناتِ لا رقمُ النسخة: النسخةُ تَتبدّل في
+     اليومِ مرّاتٍ والبياناتُ لا تَتبدّل، فلا يُحمَّل الناسُ ثلاثةَ
+     ميغابايتَ في كلِّ تحديث. */
+  var REV = '57e176f49048';
+  function revKey(k) { return k + '.rev'; }
+  function revOn() { return REV.indexOf('__') !== 0; }
+
   var SPEC = [
     { key: 'quran',  title: 'نصُّ المصحف',
       note: 'للقراءةِ والبحثِ والتسميعِ والاختبار.',
@@ -8685,6 +8704,30 @@ App.fitScreen = function (host) {
     });
   }
 
+  /* الخزنُ تحسينٌ لا شرط: يَسقط في التصفّحِ الخاصِّ وفي جهازٍ ممتلئ،
+     ولا يُعطّل سقوطُه شيئًا. والخَتْمُ يُكتَب مع المخزون. */
+  function stamp(k, txt) {
+    return put(k, txt).then(function () {
+      if (revOn()) return put(revKey(k), REV);
+    })['catch'](function () {});
+  }
+
+  /* جَلبٌ صامتٌ يَحلّ محلَّ حزمةٍ قديمةٍ قد حُمّلت: لا ‎busy‎ ولا
+     مِغزَلَ دوران — القارئُ لم يَطلب شيئًا، وما عنده يَعمل. */
+  function refresh(k) {
+    if (!revOn()) return;
+    try { if (navigator.onLine === false) return; } catch (e) {}
+    fetch(url(k), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+      .then(function (txt) {
+        var data = JSON.parse(txt);
+        if (!adopt(k, data, txt)) throw 0;
+        return stamp(k, txt);
+      })
+      .then(function () { App.emit('packs', { key: k }); })
+      ['catch'](function () { /* تُعاد المحاولةُ في الإقلاعِ القادم */ });
+  }
+
   function fetchPack(k) {
     var s = spec(k);
     if (!s) return Promise.reject(new Error('حزمةٌ مجهولة'));
@@ -8699,7 +8742,7 @@ App.fitScreen = function (host) {
       .then(function (txt) {
         var data = JSON.parse(txt);
         if (!adopt(k, data, txt)) throw new Error('الملفُّ لا يُطابق الحزمة');
-        return put(k, txt)['catch'](function () { /* ‫الخزنُ تحسينٌ لا شرط */ });
+        return stamp(k, txt);
       })
       .then(function () { busy[k] = 0; App.emit('packs', { key: k }); })
       ['catch'](function (e) {
@@ -8770,7 +8813,12 @@ App.fitScreen = function (host) {
     return Promise.all(left.map(function (s) {
       return get(s.key).then(function (txt) {
         if (!txt) return;
+        /* يُحمَّل المخزونُ أوّلًا على كلِّ حال: مَن لا اتّصالَ له
+           أولى بنصٍّ قديمٍ من لا شيء. ثمّ يُقابَل خَتْمُه. */
         try { adopt(s.key, JSON.parse(txt), txt); } catch (e) {}
+        return get(revKey(s.key)).then(function (rv) {
+          if (rv !== REV) refresh(s.key);
+        })['catch'](function () { refresh(s.key); });
       })['catch'](function () {});
     })).then(function () { App.emit('packs', { key: null }); });
   }
